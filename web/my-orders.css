@@ -1,0 +1,35 @@
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.history-card{padding:clamp(17px,3vw,26px)}
+.history-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.history-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}
+.history-field{min-width:0;padding:12px;border:1px solid #302d27;border-radius:12px;background:#100f0d}
+.history-label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.history-value{display:block;overflow-wrap:anywhere}
+.history-items{margin:0 0 17px;padding:0;list-style:none}
+.history-items li{padding:8px 0;border-bottom:1px solid #302d27}
+.history-items li:last-child{border-bottom:0}
+.history-actions{display:flex;gap:10px;flex-wrap:wrap}
+.history-error{margin:12px 0 0;color:#ffb6aa}
+@media(max-width:560px){
+ .actions .button{flex:1;text-align:center}
+ .history-fields{grid-template-columns:1fr}
+ .history-actions .button{width:100%;text-align:center}
+}
+
+/* Shared GOOD VIBES storefront finish */
+:root{--panel:#141414;--line:#2a2824;--gold:#C6A56A;--gold2:#E0C58A;--ivory:#F5F1E8;--muted:#9a968c}
+body{background:#10100e;color:var(--ivory)}.top{background:#10100ef5;border-color:var(--line)}
+.hero-card,.card,.product,.detail,.history-field,.notice,.error,.empty{border-radius:4px;background:#151411;border-color:var(--line)}
+.eta{border-radius:4px;background:#1b1915;border-color:#5e5034}.button{border-radius:2px;background:var(--gold);border-color:var(--gold)}.button.ghost{background:transparent;border-color:#4a453b}.brand img{border-radius:2px}
+
+
+/* Restore AMW original rounded widgets and solids; retain the current page layout. */
+.hero-card,.card{border-radius:18px;background:linear-gradient(145deg,#191711,var(--panel));border-color:var(--line)}
+.product{border-radius:13px;background:#100f0d;border-color:#302d27}
+.product img,.product-art{border-radius:8px}
+.detail,.notice{border-radius:12px;background:#100f0d;border-color:#302d27}
+.error{border-radius:14px;background:#211310}.empty{border-radius:12px}
+.eta{border-radius:14px;background:linear-gradient(120deg,#302619,#17140f);border-color:#725f3b}
+.button{border-radius:99px;background:var(--gold);border-color:var(--gold)}
+.button.ghost{border-radius:99px;background:transparent;border-color:#49443a}
+.brand img{border-radius:8px}

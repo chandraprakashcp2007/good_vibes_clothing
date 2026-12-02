@@ -1,0 +1,15 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/owner/*
+  Cache-Control: no-store
+
+/owner-login*
+  Cache-Control: no-store
+
+/track*
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" type="image/png" href="/favicon.png">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>My Orders · GOOD VIBES</title>
+  <link rel="icon" href="/logo.jpg">
+  <link rel="stylesheet" href="/tracking.css">
+  <link rel="stylesheet" href="/my-orders.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/?gv_internal=1" aria-label="GOOD VIBES storefront"><img src="/logo.jpg" alt="GOOD VIBES"></a>
+    <span class="live" id="live" aria-live="polite"><i></i> Loading your orders</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">GOOD VIBES · YOUR ACCOUNT</p>
+      <h1>My Orders</h1>
+      <p class="muted">Your order history is saved privately in this browser.</p>
+      <div class="actions">
+        <button id="refresh" class="button" type="button">Refresh orders</button>
+        <a class="button ghost" href="/?gv_internal=1">Continue shopping</a>
+      </div>
+    </section>
+    <div id="error" class="error" role="alert" hidden></div>
+    <div id="empty" class="empty" hidden>Your orders will appear here.</div>
+    <section id="orders" aria-live="polite"></section>
+  </main>
+  <footer>GOOD VIBES · Crafted for your everyday</footer>
+  <script src="/my-orders.js" defer></script>
+</body>
+</html>

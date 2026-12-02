@@ -1,0 +1,19 @@
+{
+  "name": "good-vibes-worker-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:worker": "cf dev --mode development",
+    "build:worker": "cf build --mode development"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.0-rc.8",
+    "@cloudflare/vitest-plugin": "^1.10.2",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/node": "^26.6.11",
+    "cf": "1.0.0-rc.7",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

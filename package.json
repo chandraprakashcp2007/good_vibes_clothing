@@ -1,0 +1,14 @@
+{
+  "name": "good-vibes-project",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "dev:worker": "npm run dev:worker --workspace=good-vibes-worker-app",
+    "build:worker": "npm run build:worker --workspace=good-vibes-worker-app",
+    "test:worker": "vitest run",
+    "typecheck:worker": "tsc --noEmit"
+  }
+}

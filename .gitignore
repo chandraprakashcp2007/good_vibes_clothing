@@ -1,0 +1,59 @@
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/backups/
+data/proofs/
+data/uploads/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+.vercel/
+.wrangler/
+.cloudflare/
+node_modules/
+build/
+dist/
+*.tsbuildinfo
+*.log
+*.pem
+*.key
+
+# test artefacts
+tests/screens/
+**/__pycache__/
+*.pyc
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+secrets/
+credentials/
+
+# Local databases and private data
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Private uploads and storage
+uploads/
+storage/
+
+# Dependencies and build outputs
+node_modules/
+dist/
+build/
+.venv/
+__pycache__/
+.DS_Store
