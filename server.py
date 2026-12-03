@@ -1005,7 +1005,7 @@ def dashboard(c):
         'unread_alerts': one('SELECT COUNT(*) FROM notifications WHERE is_read=0'),
         'active_coupons': one('SELECT COUNT(*) FROM coupons WHERE is_archived=0 AND is_active=1'),
         'recent_orders': [dict(r) for r in c.execute('SELECT o.id,o.status,o.payment_status,o.total,o.created_at,u.name FROM orders o JOIN customers u ON u.id=o.customer_id ORDER BY o.created_at DESC,o.id DESC LIMIT 6')],
-        'top_products': [dict(r) for r in c.execute('SELECT i.name,i.sku,SUM(i.qty) qty,SUM(i.qty*i.unit_price) revenue FROM order_items i JOIN orders o ON o.id=i.order_id WHERE o.status IN (%s) GROUP BY i.product_id ORDER BY qty DESC LIMIT 5' % IN_PAID)],
+        'top_products': [dict(r) for r in c.execute('SELECT i.name,i.sku,SUM(i.qty) qty,SUM(i.qty*i.unit_price) revenue FROM order_items i JOIN orders o ON o.id=i.order_id WHERE o.status IN (%s) GROUP BY i.product_id,i.name,i.sku ORDER BY qty DESC LIMIT 5' % IN_PAID)],
     }
 
 
@@ -2025,7 +2025,7 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
     def reply(self, code, obj, hdr=None):
-        b = json.dumps(obj, default=lambda value: int(value) if isinstance(value, Decimal) else (_ for _ in ()).throw(TypeError('Object of type %s is not JSON serializable' % type(value).__name__))).encode()
+        b = json.dumps(obj, default=lambda value: float(value) if isinstance(value, Decimal) else (_ for _ in ()).throw(TypeError('Object of type %s is not JSON serializable' % type(value).__name__))).encode()
         self.send_response(code)
         for k, v in {'Content-Type': 'application/json', 'Content-Length': str(len(b)), 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', **({'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'} if SECURE_COOKIE else {}), **(hdr or {})}.items():
             self.send_header(k, v)
