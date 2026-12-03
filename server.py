@@ -4,6 +4,7 @@ Run:            python3 server.py
 Create owner:   python3 server.py create-owner <username>
 All money is stored as integer paise."""
 import json, os, re, sqlite3, hashlib, hmac, secrets, sys, time, getpass
+from decimal import Decimal
 from db_adapter import apply_postgres_migrations, database_dsn, open_database
 import storage_adapter
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -2024,7 +2025,7 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
     def reply(self, code, obj, hdr=None):
-        b = json.dumps(obj).encode()
+        b = json.dumps(obj, default=lambda value: int(value) if isinstance(value, Decimal) else (_ for _ in ()).throw(TypeError('Object of type %s is not JSON serializable' % type(value).__name__))).encode()
         self.send_response(code)
         for k, v in {'Content-Type': 'application/json', 'Content-Length': str(len(b)), 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', **({'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'} if SECURE_COOKIE else {}), **(hdr or {})}.items():
             self.send_header(k, v)
