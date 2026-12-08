@@ -24,7 +24,7 @@ def read_local_env(path=ENV_FILE):
     path = Path(path)
     if not path.exists():
         return {}
-    if path.stat().st_mode & (stat.S_IRWXG | stat.S_IRWXO):
+    if os.name != 'nt' and path.stat().st_mode & (stat.S_IRWXG | stat.S_IRWXO):
         raise SystemExit('Local migration environment file must have mode 0600')
 
     values = {}

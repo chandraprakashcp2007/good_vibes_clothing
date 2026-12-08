@@ -91,9 +91,10 @@ class SupabaseSchemaInspectorTests(unittest.TestCase):
                 inspector.read_local_env(env_file),
                 {'SUPABASE_URL': PROJECT_URL, 'GV_DATABASE_URL': DIRECT_DSN},
             )
-            env_file.chmod(0o644)
-            with self.assertRaisesRegex(SystemExit, 'mode 0600'):
-                inspector.read_local_env(env_file)
+            if os.name != 'nt':
+                env_file.chmod(0o644)
+                with self.assertRaisesRegex(SystemExit, 'mode 0600'):
+                    inspector.read_local_env(env_file)
 
     def test_uses_only_explicit_database_url_and_never_generic_fallback(self):
         output = io.StringIO()

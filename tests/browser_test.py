@@ -223,7 +223,7 @@ with sync_playwright() as pw:
     sf.click('button:has-text("Checkout as guest")'); sf.wait_for_selector('#nm'); sf.click('button:has-text("Continue to payment")'); sf.wait_for_function("document.querySelector('#er').textContent.length > 0"); check('checkout validates the delivery form', True)
     for k, v in (('nm', 'Anita Rao'), ('mo', '9845012345'), ('l1', '14 Lake View Road'), ('ci', 'Bengaluru'), ('stt', 'Karnataka'), ('pin', '560034')): sf.fill('#' + k, v)
     sf.click('button:has-text("Continue to payment")'); sf.wait_for_selector('#ak'); pay_txt = sf.inner_text('.sheet') if sf.locator('.sheet').count() else sf.inner_text('body')
-    check('the payment screen never displays an unconfigured or unverified merchant QR', 'Payment QR not configured' in pay_txt and 'ASPN Official' not in pay_txt and 'madhavanjagtha-5@okaxis' not in pay_txt)
+    check('the verified PhonePe QR is displayed on the customer payment screen', 'Scan with PhonePe' in pay_txt and 'Prabhanjan K M' in pay_txt and 'Payment QR not configured' not in pay_txt)
     sf.screenshot(path=SHOTS + '/15-storefront-payment-qr.png')
     sf.click('button[onclick="place()"]'); sf.wait_for_function("document.querySelector('#er').textContent.length > 0"); check('placing an order requires confirming the payee', 'payee' in sf.inner_text('#er').lower())
     sf.check('#ak'); sf.fill('#ut', 'UTR123456789'); sf.click('button[onclick="place()"]'); sf.wait_for_selector('text=Order received', timeout=10000)

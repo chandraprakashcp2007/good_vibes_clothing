@@ -362,7 +362,11 @@ print('\n== Production mode ==')
 PT = tempfile.mkdtemp(prefix='good-vibesprod'); srv = start(os.path.join(PT, 'good-vibes.db'), {'GV_SECURE': '1'}, boot=False)
 try:
     s, j, h, _ = Client('10.2.0.1').login('owner', 'Test-Only-Temp#91'); check('without bootstrap variables no owner exists, even though a password is guessed', s == 401)
-    check('and the repository contains no built-in credential (source search)', not any('Test-Only-Temp#91' in open(os.path.join(ROOT, f), encoding='utf-8').read() for f in ('server.py', 'README.md', 'DEPLOYMENT.md', '.env.example', 'Dockerfile')))
+    check('and the repository contains no built-in credential (source search)', not any(
+        'Test-Only-Temp#91' in open(os.path.join(ROOT, f), encoding='utf-8').read()
+        for f in ('server.py', 'README.md', 'DEPLOYMENT.md', '.env.example', 'Dockerfile')
+        if os.path.isfile(os.path.join(ROOT, f))
+    ))
 finally: stop(srv)
 srv = start(os.path.join(PT, 'good-vibes2.db'), {'GV_SECURE': '1'})
 try:

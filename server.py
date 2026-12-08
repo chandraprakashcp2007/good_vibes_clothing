@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, 'web')
 HTML, JS, CSS = 'text/html; charset=utf-8', 'application/javascript; charset=utf-8', 'text/css; charset=utf-8'
 STATIC = {'/': ('index.html', HTML), '/index.html': ('index.html', HTML), '/api-layer.js': ('api-layer.js', JS), '/logo.jpg': ('logo.jpg', 'image/jpeg'),
+          '/good-vibes-phonepe-qr.webp': ('good-vibes-phonepe-qr.webp', 'image/webp'),
           '/favicon.png': ('favicon.png', 'image/png'),
           '/good-vibes-original.jpg': ('good-vibes-original.jpg', 'image/jpeg'),
           '/track': ('tracking.html', HTML), '/tracking.js': ('tracking.js', JS), '/tracking.css': ('tracking.css', CSS),

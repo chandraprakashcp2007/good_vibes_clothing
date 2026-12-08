@@ -4,13 +4,13 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const inr = p => '₹' + (Number(p || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 });
+const inr = p => 'â‚¹' + (Number(p || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const rs = p => String(Math.round(p) / 100);
 const money = v => { v = String(v ?? '').trim(); return /^\d{1,8}(\.\d{1,2})?$/.test(v) ? Math.round(parseFloat(v) * 100) : null; };
 const wholeNum = v => { v = String(v ?? '').trim(); return /^\d{1,7}$/.test(v) ? parseInt(v, 10) : null; };
 const fdt = iso => iso ? new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) : '';
 const fday = iso => iso ? new Date(iso).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }) : '';
-const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+const stars = n => 'â˜…'.repeat(n) + 'â˜†'.repeat(5 - n);
 const initial = s => esc((String(s || '?').trim()[0] || '?').toUpperCase());
 
 /* ---------- labels ---------- */
@@ -103,7 +103,7 @@ document.addEventListener('keydown', e => {
   }
 });
 async function busy(btn, fn) {
-  const t = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Working…'; }
+  const t = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Workingâ€¦'; }
   try { return await fn(); } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = t; } }
 }
 
@@ -112,7 +112,7 @@ const LS = {}, RELOAD = {};
 const lstate = (k, d) => (LS[k] = LS[k] || { ...d });
 async function fill(box, fetcher, renderer) {
   const t = box._t = (box._t || 0) + 1;
-  box.innerHTML = '<div class="load" role="status"><span class="sp"></span>Loading…</div>';
+  box.innerHTML = '<div class="load" role="status"><span class="sp"></span>Loadingâ€¦</div>';
   try { const d = await fetcher(); if (box._t === t && box.isConnected) { box.innerHTML = renderer(d); box._after && box._after(d); } }
   catch (e) { if (box._t !== t || !box.isConnected) return; box.innerHTML = `<div class="stateerr" role="alert"><p>${esc(e.message)}</p><button class="btn ghost sm" type="button" data-act="retry">Try again</button></div>`; box._retry = () => fill(box, fetcher, renderer); }
 }
@@ -128,7 +128,7 @@ function filterBar(key, controls) {
 function pager(res, key, noun = 'items') {
   if (!res.total) return '';
   const per = res.per_page, a = (res.page - 1) * per + 1, b = Math.min(res.total, res.page * per);
-  return `<nav class="pg" aria-label="Pages"><span>Showing ${a}–${b} of ${res.total} ${esc(noun)}</span><span class="inl"><button class="btn ghost sm" data-act="page" data-key="${key}" data-p="${res.page - 1}" ${res.page <= 1 ? 'disabled' : ''}>Previous</button><span>Page ${res.page} of ${res.pages}</span><button class="btn ghost sm" data-act="page" data-key="${key}" data-p="${res.page + 1}" ${res.page >= res.pages ? 'disabled' : ''}>Next</button></span></nav>`;
+  return `<nav class="pg" aria-label="Pages"><span>Showing ${a}â€“${b} of ${res.total} ${esc(noun)}</span><span class="inl"><button class="btn ghost sm" data-act="page" data-key="${key}" data-p="${res.page - 1}" ${res.page <= 1 ? 'disabled' : ''}>Previous</button><span>Page ${res.page} of ${res.pages}</span><button class="btn ghost sm" data-act="page" data-key="${key}" data-p="${res.page + 1}" ${res.page >= res.pages ? 'disabled' : ''}>Next</button></span></nav>`;
 }
 function table(cols, rows, { act, idKey = 'id', label } = {}) {
   return `<div class="tw"><table class="t"${label ? ` aria-label="${esc(label)}"` : ''}><thead><tr>${cols.map(c => `<th scope="col" class="${c.cls || ''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr ${act ? `class="clk" data-act="${act}" data-id="${esc(r[idKey])}"` : ''}>${cols.map(c => `<td data-l="${esc(c.h)}" class="${c.cls || ''}">${c.c(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -165,7 +165,7 @@ const closeSide = () => { $('#app').classList.remove('open'); $('#menu').setAttr
 const VIEWS = {}; let cur = null, current = null;
 function route() {
   const name = location.hash.slice(1).split('?')[0] || 'overview', v = VIEWS[name] ? name : 'overview';
-  cur = v; baseTitle = TITLES[v] + ' · GOOD VIBES Owner'; document.title = baseTitle; $('#ptitle').textContent = TITLES[v];
+  cur = v; baseTitle = TITLES[v] + ' Â· GOOD VIBES Owner'; document.title = baseTitle; $('#ptitle').textContent = TITLES[v];
   $$('.nl').forEach(a => a.dataset.nav === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   closeSide(); forceCloseDrawer();
   const m = $('#main'); m.innerHTML = ''; window.scrollTo(0, 0);
@@ -209,7 +209,7 @@ function showOrderAlert(n) {
   const id = n.ref || (n.text.match(/AVN-\d{4}-\d{6}/) || [''])[0], card = document.createElement('div');
   card.className = 'oa'; card.dataset.nid = n.id; card.setAttribute('role', 'alert');
   const who = n.text.replace(/^New order \S+ from /, '').replace(/\. Payment.*$/, '');
-  card.innerHTML = `<div class="oa-t"><b>New order ${esc(id)}</b><button class="icon sm" type="button" data-act="oa-dismiss" aria-label="Dismiss for now">×</button></div><div class="mu">${esc(who)} · ${fdt(n.created_at)}</div><div class="acts" style="margin:8px 0 0"><button class="btn sm" type="button" data-act="oa-view" data-nid="${n.id}" data-ref="${esc(id)}">View order</button><button class="btn ghost sm" type="button" data-act="oa-ack" data-nid="${n.id}">Acknowledge</button></div>`;
+  card.innerHTML = `<div class="oa-t"><b>New order ${esc(id)}</b><button class="icon sm" type="button" data-act="oa-dismiss" aria-label="Dismiss for now">Ã—</button></div><div class="mu">${esc(who)} Â· ${fdt(n.created_at)}</div><div class="acts" style="margin:8px 0 0"><button class="btn sm" type="button" data-act="oa-view" data-nid="${n.id}" data-ref="${esc(id)}">View order</button><button class="btn ghost sm" type="button" data-act="oa-ack" data-nid="${n.id}">Acknowledge</button></div>`;
   $('#oalerts').insertBefore(card, $('#oa-more')); trimAlerts();
 }
 function trimAlerts() {
@@ -235,11 +235,11 @@ async function pollAlerts() {
   } catch (e) { /* offline or restarting: lastAlert is unchanged, so the next success picks up anything missed exactly once */ } finally { polling = false; }
 }
 async function openAlerts() {
-  openDrawer({ title: 'Alerts', body: '<div class="load"><span class="sp"></span>Loading…</div>', footer: '<button class="btn ghost" data-act="alerts-read">Mark all as read</button>' });
+  openDrawer({ title: 'Alerts', body: '<div class="load"><span class="sp"></span>Loadingâ€¦</div>', footer: '<button class="btn ghost" data-act="alerts-read">Mark all as read</button>' });
   try {
     const list = await api('GET', '/api/owner/notifications');
     if (!drawerEl) return;
-    setDrawer({ body: list.length ? `<ul class="tl">${list.map(n => `<li><button class="lnk" data-act="alert-go" data-kind="${esc(n.kind)}" data-ref="${esc(n.ref || '')}" data-text="${esc(n.text)}" data-id="${n.id}" style="text-align:left">${esc(n.text)}</button><div class="mu">${fdt(n.created_at)}${n.is_read ? '' : ' · unread'}</div></li>`).join('')}</ul>` : empty('No alerts yet', '<p>New orders, payment proofs, low stock, reviews, returns and messages appear here.</p>') });
+    setDrawer({ body: list.length ? `<ul class="tl">${list.map(n => `<li><button class="lnk" data-act="alert-go" data-kind="${esc(n.kind)}" data-ref="${esc(n.ref || '')}" data-text="${esc(n.text)}" data-id="${n.id}" style="text-align:left">${esc(n.text)}</button><div class="mu">${fdt(n.created_at)}${n.is_read ? '' : ' Â· unread'}</div></li>`).join('')}</ul>` : empty('No alerts yet', '<p>New orders, payment proofs, low stock, reviews, returns and messages appear here.</p>') });
   } catch (e) { setDrawer({ body: `<div class="stateerr"><p>${esc(e.message)}</p></div>` }); }
 }
 
@@ -262,15 +262,15 @@ VIEWS.overview = main => {
       <div class="lg"><div class="l">Total orders</div><div class="n">${d.total_orders}</div><div class="s">${d.orders_today} today</div></div>
       <div class="lg"><div class="l">Pending orders</div><div class="n">${d.pending_orders}</div><div class="s">${d.awaiting_payment} awaiting payment check</div></div>
       <div class="lg"><div class="l">Completed orders</div><div class="n">${d.completed_orders}</div><div class="s">${d.cancelled_orders} cancelled or rejected</div></div>
-      <div class="lg"><div class="l">Revenue</div><div class="n">${inr(d.revenue)}</div><div class="s">${inr(d.revenue_today)} today · ${inr(d.revenue_month)} this month</div></div></section>
+      <div class="lg"><div class="l">Revenue</div><div class="n">${inr(d.revenue)}</div><div class="s">${inr(d.revenue_today)} today Â· ${inr(d.revenue_month)} this month</div></div></section>
     <dl class="strip" aria-label="Order breakdown"><div><dt>Accepted orders</dt><dd>${d.accepted_orders}</dd></div><div><dt>Awaiting payment check</dt><dd>${d.awaiting_payment}</dd></div><div><dt>Cancelled or rejected</dt><dd>${d.cancelled_orders}</dd></div><div><dt>Low-stock options</dt><dd>${d.low_stock}</dd></div></dl>
     <div class="two"><div>
       <section class="panel"><h3>Last 14 days</h3><p class="mu" style="margin:0 0 8px">Revenue from verified, non-cancelled orders.</p>${chart(d.series)}</section>
       <section class="panel"><div class="ph" style="margin:0 0 6px"><h3>Recent orders</h3><button class="btn ghost sm" data-act="nav" data-to="orders">All orders</button></div>${d.recent_orders.length ? table([
         { h: 'Order', c: r => `<button class="lnk" data-act="order" data-id="${esc(r.id)}">${esc(r.id)}</button><div class="sub">${fdt(r.created_at)}</div>` }, { h: 'Customer', c: r => esc(r.name) },
         { h: 'Total', c: r => inr(r.total), cls: 'r nw' }, { h: 'Status', c: r => stBadge(r.status) }], d.recent_orders, { act: 'order', label: 'Recent orders' }) : empty('No orders yet', '<p>Orders placed on the storefront appear here.</p>')}</section></div>
-    <div><section class="panel att"><h3>Needs your attention</h3>${att.length ? att.map(a => `<button class="al" data-act="nav" data-to="${a[2]}"><span><b class="gold">${a[0]}</b> ${esc(a[1])}</span><span class="gold" aria-hidden="true">›</span></button>`).join('') : '<p class="mu" style="margin:0">Nothing is waiting on you.</p>'}</section>
-      <section class="panel"><h3>Best sellers</h3>${d.top_products.length ? d.top_products.map(p => `<div class="tot"><span>${esc(p.name)}<div class="mu" style="font-size:12px">${esc(p.sku)} · ${p.qty} sold</div></span><span>${inr(p.revenue)}</span></div>`).join('') : '<p class="mu" style="margin:0">Sales rankings appear after the first verified order.</p>'}</section>
+    <div><section class="panel att"><h3>Needs your attention</h3>${att.length ? att.map(a => `<button class="al" data-act="nav" data-to="${a[2]}"><span><b class="gold">${a[0]}</b> ${esc(a[1])}</span><span class="gold" aria-hidden="true">â€º</span></button>`).join('') : '<p class="mu" style="margin:0">Nothing is waiting on you.</p>'}</section>
+      <section class="panel"><h3>Best sellers</h3>${d.top_products.length ? d.top_products.map(p => `<div class="tot"><span>${esc(p.name)}<div class="mu" style="font-size:12px">${esc(p.sku)} Â· ${p.qty} sold</div></span><span>${inr(p.revenue)}</span></div>`).join('') : '<p class="mu" style="margin:0">Sales rankings appear after the first verified order.</p>'}</section>
       <section class="panel"><h3>Store at a glance</h3><dl class="kv"><dt>Gross revenue</dt><dd>${inr(d.gross_revenue)}</dd><dt>Refunded</dt><dd>${inr(d.refunded)}</dd><dt>Customers</dt><dd>${d.customers}</dd><dt>Products</dt><dd>${d.active_products} live of ${d.products}</dd><dt>Out of stock</dt><dd>${d.out_of_stock} options</dd><dt>Active coupons</dt><dd>${d.active_coupons}</dd></dl></section></div></div>`;
   });
   RELOAD.overview();
@@ -294,7 +294,7 @@ VIEWS.orders = main => {
   RELOAD.orders();
 };
 async function openOrder(id, showProof) {
-  openDrawer({ title: id, body: '<div class="load"><span class="sp"></span>Loading…</div>', wide: true });
+  openDrawer({ title: id, body: '<div class="load"><span class="sp"></span>Loadingâ€¦</div>', wide: true });
   current = { kind: 'order', id }; await renderOrder(id, showProof);
 }
 async function renderOrder(id, showProof) {
@@ -310,7 +310,7 @@ function orderHtml(o) {
   const hasRefund = o.returns.some(r => r.kind === 'CANCELLED_ORDER' && r.status !== 'REJECTED');
   return `<div class="sec"><div class="inl" style="justify-content:space-between"><span>${badge(FUL_LABEL[o.fulfillment_status] || o.fulfillment_status, FUL_CLS[o.fulfillment_status])} ${payBadge(o.payment_status)} <span class="mu">Record: ${esc(ST_LABEL[o.status] || o.status)}</span></span><span class="mu">Placed ${fdt(o.created_at)}</span></div></div>
   <div class="sec fulfillment-box"><div class="inl" style="justify-content:space-between"><h3>Order fulfilment</h3>${o.expected_delivery_date ? badge('Expected ' + fday(o.expected_delivery_date), 'gd') : badge('Delivery date not set', 'wn')}</div>
-    <p class="mu">Last updated ${fdt(o.fulfillment_updated_at) || '—'} · Payment verification is managed separately.</p>
+    <p class="mu">Last updated ${fdt(o.fulfillment_updated_at) || 'â€”'} Â· Payment verification is managed separately.</p>
     ${fn.length ? `<div class="acts">${fn.map((n, i) => `<button class="btn ${['REJECTED','CANCELLED'].includes(n) ? 'danger' : i ? 'ghost' : ''}" data-act="ful-status" data-id="${esc(o.id)}" data-to="${n}">${esc(FUL_ACT[n])}</button>`).join('')}</div>` : `<p class="mu">No further fulfilment steps are available.</p>`}
     <form data-form="fulfillment" data-id="${esc(o.id)}" class="fulfillment-form">
       <div class="fg c2"><div class="f"><label for="ful-date">Expected delivery date</label><input id="ful-date" name="expected_delivery_date" type="date" value="${esc(o.expected_delivery_date || '')}"></div>
@@ -323,19 +323,19 @@ function orderHtml(o) {
     : `<p class="mu" style="margin:0">${o.status === 'PAYMENT_REJECTED' || o.status === 'CANCELLED' ? 'Payment record is closed.' : 'No payment review is pending. Use Order fulfilment above to manage delivery.'}</p>`}
     ${o.fulfillment_status === 'DELIVERED' ? `<div class="acts"><button class="btn ghost sm" data-act="retform" data-id="${esc(o.id)}">Log a return</button></div>` : ''}
     ${o.status === 'CANCELLED' && o.payment_status === 'VERIFIED' && !hasRefund ? `<div class="note-box">This order was paid before it was cancelled. The customer is owed a refund.<div class="acts"><button class="btn sm" data-act="cxref" data-id="${esc(o.id)}">Record a refund</button></div></div>` : ''}</div>
-  <div class="sec"><h3>Customer and delivery</h3><p style="margin:0 0 4px"><b>${esc(o.name)}</b></p><p style="margin:0 0 6px"><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="https://wa.me/91${esc(o.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>${o.email ? ` · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ''}</p>
+  <div class="sec"><h3>Customer and delivery</h3><p style="margin:0 0 4px"><b>${esc(o.name)}</b></p><p style="margin:0 0 6px"><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> Â· <a href="https://wa.me/91${esc(o.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>${o.email ? ` Â· <a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ''}</p>
     <p class="mu" style="margin:0">${addr}${a.instructions ? `<br>Delivery note: ${esc(a.instructions)}` : ''}</p><div class="acts"><button class="btn ghost sm" data-act="customer" data-phone="${esc(o.phone)}">Customer history</button></div></div>
-  <div class="sec"><h3>Items</h3><table class="items"><tbody>${o.items.map(i => `<tr><td>${esc(i.name)}<div class="mu" style="font-size:12px">${esc(i.sku)} · ${esc(i.color)} · ${esc(i.size)} · ${i.qty} × ${inr(i.unit_price)}</div></td><td>${inr(i.unit_price * i.qty)}</td></tr>`).join('')}</tbody></table>
-    <div style="margin-top:10px"><div class="tot"><span>Subtotal</span><span>${inr(o.subtotal)}</span></div>${(o.offers || []).map(f => `<div class="tot"><span>Offer: ${esc(f.offer_name)}${f.times > 1 ? ' × ' + f.times : ''}</span><span>−${inr(f.discount)}</span></div>`).join('')}<div class="tot"><span>Total discount${o.coupon_code ? ' (incl. coupon ' + esc(o.coupon_code) + ')' : ''}</span><span>−${inr(o.discount)}</span></div><div class="tot"><span>Shipping</span><span>${o.shipping ? inr(o.shipping) : 'Free'}</span></div><div class="tot b"><span>Total</span><span>${inr(o.total)}</span></div></div></div>
-  <div class="sec"><h3>Payment</h3><p style="margin:0 0 6px">Status: ${payBadge(o.payment_status)} · UPI reference given: <b>${esc(o.payment_ref || 'none')}</b></p>
+  <div class="sec"><h3>Items</h3><table class="items"><tbody>${o.items.map(i => `<tr><td>${esc(i.name)}<div class="mu" style="font-size:12px">${esc(i.sku)} Â· ${esc(i.color)} Â· ${esc(i.size)} Â· ${i.qty} Ã— ${inr(i.unit_price)}</div></td><td>${inr(i.unit_price * i.qty)}</td></tr>`).join('')}</tbody></table>
+    <div style="margin-top:10px"><div class="tot"><span>Subtotal</span><span>${inr(o.subtotal)}</span></div>${(o.offers || []).map(f => `<div class="tot"><span>Offer: ${esc(f.offer_name)}${f.times > 1 ? ' Ã— ' + f.times : ''}</span><span>âˆ’${inr(f.discount)}</span></div>`).join('')}<div class="tot"><span>Total discount${o.coupon_code ? ' (incl. coupon ' + esc(o.coupon_code) + ')' : ''}</span><span>âˆ’${inr(o.discount)}</span></div><div class="tot"><span>Shipping</span><span>${o.shipping ? inr(o.shipping) : 'Free'}</span></div><div class="tot b"><span>Total</span><span>${inr(o.total)}</span></div></div></div>
+  <div class="sec"><h3>Payment</h3><p style="margin:0 0 6px">Status: ${payBadge(o.payment_status)} Â· UPI reference given: <b>${esc(o.payment_ref || 'none')}</b></p>
     ${o.payment_verified_by ? `<p class="mu" style="margin:0 0 6px">${o.payment_status === 'VERIFIED' ? 'Verified' : 'Rejected'} by <b>${esc(o.payment_verified_by)}</b> on ${fdt(o.payment_verified_at)}</p>` : ''}
     ${o.payment_status === 'PENDING' && o.status === 'PAYMENT_PENDING' ? `<div class="note-box">Open your UPI app and look for exactly <b>${inr(o.total)}</b> with this reference before you verify.</div>` : ''}
     <button class="btn ghost sm" data-act="proof" data-id="${esc(o.id)}">${o.proofs ? `View payment screenshot${o.proofs > 1 ? 's (' + o.proofs + ')' : ''}` : 'Check for screenshots'}</button><div id="proofs" aria-live="polite"></div></div>
   ${o.returns.length ? `<div class="sec"><h3>Returns and refunds</h3>${o.returns.map(r => `<div class="tot"><span><button class="lnk" data-act="ret-open-id" data-id="${r.id}">Return #${r.id}</button> ${badge(RET_LABEL[r.status], RET_CLS[r.status])}</span><span>${r.status === 'REFUNDED' ? inr(r.refund_amount) : ''}</span></div>`).join('')}</div>` : ''}
-  <div class="sec"><h3>History</h3><ul class="tl">${o.history.map(h => `<li>${stBadge(h.status)}${h.note ? ' ' + esc(h.note) : ''}<div class="mu">${fdt(h.at)}${h.by_user ? ' · by ' + esc(h.by_user) : ''}</div></li>`).join('')}</ul></div>`;
+  <div class="sec"><h3>History</h3><ul class="tl">${o.history.map(h => `<li>${stBadge(h.status)}${h.note ? ' ' + esc(h.note) : ''}<div class="mu">${fdt(h.at)}${h.by_user ? ' Â· by ' + esc(h.by_user) : ''}</div></li>`).join('')}</ul></div>`;
 }
 async function loadProof(id) {
-  const box = $('#proofs'); if (!box) return; box.innerHTML = '<div class="load"><span class="sp"></span>Loading…</div>';
+  const box = $('#proofs'); if (!box) return; box.innerHTML = '<div class="load"><span class="sp"></span>Loadingâ€¦</div>';
   try {
     const L = await api('GET', '/api/owner/orders/' + encodeURIComponent(id) + '/proof');
     box.innerHTML = L.length ? L.map(p => `<img class="proof" src="data:${esc(p.mime)};base64,${p.data}" alt="Payment screenshot uploaded ${esc(fdt(p.at))}">`).join('') : '<p class="mu">The customer has not uploaded a screenshot.</p>';
@@ -398,21 +398,21 @@ VIEWS.returns = main => {
     ${filterBar('returns', [{ f: 'q', label: 'Search', ph: 'Order number, name or phone', cls: 'grow' }, { f: 'status', label: 'Status', type: 'select', opts: [['', 'All statuses'], ...Object.entries(RET_LABEL)] }, { f: 'sort', label: 'Sort by', type: 'select', opts: [['new', 'Newest first'], ['old', 'Oldest first'], ['high', 'Largest refund']] }])}<div class="box" id="rlist"></div>`;
   RELOAD.returns = () => fill($('#rlist'), () => api('GET', '/api/owner/returns?' + qs(s)), r => { RCACHE = Object.fromEntries(r.items.map(x => [x.id, x])); return !r.total ? empty('No returns or refunds', '<p>Customer return requests and refunds you log appear here.</p>') : table([
     { h: 'Return', c: r => `<button class="lnk" data-act="ret-open" data-id="${r.id}">#${r.id}</button><div class="sub">${fdt(r.created_at)}</div>` }, { h: 'Order', c: r => esc(r.order_id) }, { h: 'Customer', c: r => `${esc(r.name)}<div class="sub">${esc(r.phone)}</div>` },
-    { h: 'Reason', c: r => esc(r.reason.length > 60 ? r.reason.slice(0, 60) + '…' : r.reason) }, { h: 'Type', c: r => r.kind === 'RETURN' ? 'Return' : 'Cancelled order' }, { h: 'Refund', c: r => r.status === 'REFUNDED' ? inr(r.refund_amount) : '—', cls: 'r' }, { h: 'Status', c: r => badge(RET_LABEL[r.status], RET_CLS[r.status]) }], r.items, { act: 'ret-open', label: 'Returns' }) + pager(r, 'returns', 'returns'); });
+    { h: 'Reason', c: r => esc(r.reason.length > 60 ? r.reason.slice(0, 60) + 'â€¦' : r.reason) }, { h: 'Type', c: r => r.kind === 'RETURN' ? 'Return' : 'Cancelled order' }, { h: 'Refund', c: r => r.status === 'REFUNDED' ? inr(r.refund_amount) : 'â€”', cls: 'r' }, { h: 'Status', c: r => badge(RET_LABEL[r.status], RET_CLS[r.status]) }], r.items, { act: 'ret-open', label: 'Returns' }) + pager(r, 'returns', 'returns'); });
   RELOAD.returns();
 };
 let RCACHE = {};
 function returnHtml(r) {
   const nx = r.next || [];
   return `<div class="sec"><div class="inl" style="justify-content:space-between"><span>${badge(RET_LABEL[r.status], RET_CLS[r.status])} ${badge(r.kind === 'RETURN' ? 'Return' : 'Cancelled order refund')}</span><span class="mu">Opened ${fdt(r.created_at)}</span></div></div>
-  <div class="sec"><h3>Order</h3><p style="margin:0 0 4px"><button class="lnk" data-act="order" data-id="${esc(r.order_id)}">${esc(r.order_id)}</button> · order total ${inr(r.order_total)}</p><p class="mu" style="margin:0">${esc(r.name || '')} ${r.phone ? '· ' + esc(r.phone) : ''}</p></div>
-  <div class="sec"><h3>Items</h3>${r.items.map(i => `<div class="tot"><span>${esc(i.name)}<div class="mu" style="font-size:12px">${esc(i.color)} · ${esc(i.size)}</div></span><span>× ${i.qty}</span></div>`).join('')}</div>
+  <div class="sec"><h3>Order</h3><p style="margin:0 0 4px"><button class="lnk" data-act="order" data-id="${esc(r.order_id)}">${esc(r.order_id)}</button> Â· order total ${inr(r.order_total)}</p><p class="mu" style="margin:0">${esc(r.name || '')} ${r.phone ? 'Â· ' + esc(r.phone) : ''}</p></div>
+  <div class="sec"><h3>Items</h3>${r.items.map(i => `<div class="tot"><span>${esc(i.name)}<div class="mu" style="font-size:12px">${esc(i.color)} Â· ${esc(i.size)}</div></span><span>Ã— ${i.qty}</span></div>`).join('')}</div>
   <div class="sec"><h3>Reason</h3><p style="margin:0;white-space:pre-wrap">${esc(r.reason)}</p></div>
   ${r.status === 'REFUNDED' ? `<div class="sec"><h3>Refund</h3><dl class="kv"><dt>Amount</dt><dd>${inr(r.refund_amount)}</dd><dt>Paid by</dt><dd>${esc(r.refund_method)}</dd><dt>Reference</dt><dd>${esc(r.refund_ref || 'none')}</dd></dl></div>` : ''}
   ${nx.length ? `<div class="sec"><h3>Next step</h3>
     <div class="f"><label for="rnote">Note (optional)</label><textarea id="rnote" maxlength="300" rows="2">${esc(r.owner_note || '')}</textarea></div>
     ${nx.includes('RECEIVED') ? `<label class="chk"><input type="checkbox" id="rrestock"> Put the returned items back into stock</label>` : ''}
-    ${nx.includes('REFUNDED') ? `<div class="fg c3"><div class="f"><label for="ramt">Refund amount (₹)</label><input id="ramt" inputmode="decimal" placeholder="0.00"></div><div class="f"><label for="rmeth">Paid by</label><select id="rmeth"><option>UPI</option><option>Bank transfer</option><option>Cash</option><option>Store credit</option><option>Other</option></select></div><div class="f"><label for="rref">Reference</label><input id="rref" maxlength="60" placeholder="UPI or bank reference"></div></div>` : ''}
+    ${nx.includes('REFUNDED') ? `<div class="fg c3"><div class="f"><label for="ramt">Refund amount (â‚¹)</label><input id="ramt" inputmode="decimal" placeholder="0.00"></div><div class="f"><label for="rmeth">Paid by</label><select id="rmeth"><option>UPI</option><option>Bank transfer</option><option>Cash</option><option>Store credit</option><option>Other</option></select></div><div class="f"><label for="rref">Reference</label><input id="rref" maxlength="60" placeholder="UPI or bank reference"></div></div>` : ''}
     <p class="err" id="rerr" role="alert"></p>
     <div class="acts">${nx.map(n => `<button class="btn ${n === 'REJECTED' ? 'danger' : n === 'REFUNDED' ? '' : 'ghost'}" data-act="rupd" data-id="${r.id}" data-to="${n}">${n === 'APPROVED' ? 'Approve' : n === 'REJECTED' ? 'Reject' : n === 'RECEIVED' ? 'Mark item received' : 'Record refund'}</button>`).join('')}</div></div>`
     : `<div class="sec"><h3>Note</h3><p class="mu" style="margin:0">${esc(r.owner_note || 'No note.')}</p></div>`}`;
@@ -420,15 +420,15 @@ function returnHtml(r) {
 function openReturn(r) { openDrawer({ title: 'Return #' + r.id, body: returnHtml(r), wide: true }); current = { kind: 'return', id: r.id, row: r }; }
 async function openReturnById(id) {
   if (RCACHE[id]) return openReturn(RCACHE[id]);
-  openDrawer({ title: 'Return #' + id, body: '<div class="load"><span class="sp"></span>Loading…</div>', wide: true });
+  openDrawer({ title: 'Return #' + id, body: '<div class="load"><span class="sp"></span>Loadingâ€¦</div>', wide: true });
   try { const res = await api('GET', '/api/owner/returns?' + qs({ per_page: 100 })); const r = res.items.find(x => x.id === +id); if (!r) throw new Error('Return not found'); RCACHE[id] = r; openReturn(r); }
   catch (e) { setDrawer({ body: `<div class="stateerr"><p>${esc(e.message)}</p></div>` }); }
 }
 async function openReturnForm(id) {
-  openDrawer({ title: 'Log a return', body: '<div class="load"><span class="sp"></span>Loading…</div>', guard: true });
+  openDrawer({ title: 'Log a return', body: '<div class="load"><span class="sp"></span>Loadingâ€¦</div>', guard: true });
   try {
     const o = await api('GET', '/api/owner/orders/' + encodeURIComponent(id));
-    setDrawer({ body: `<form data-form="retnew" data-id="${esc(id)}"><p class="mu">Order ${esc(id)} · ${esc(o.name)}. Enter how many of each item are coming back.</p>${o.items.map(i => `<div class="tot"><label for="ri${i.id}" style="margin:0;color:var(--iv)">${esc(i.name)}<span class="mu"> ${esc(i.color)} · ${esc(i.size)} · bought ${i.qty}</span></label><select id="ri${i.id}" data-item="${i.id}" style="width:80px">${Array.from({ length: i.qty + 1 }, (_, n) => `<option>${n}</option>`).join('')}</select></div>`).join('')}
+    setDrawer({ body: `<form data-form="retnew" data-id="${esc(id)}"><p class="mu">Order ${esc(id)} Â· ${esc(o.name)}. Enter how many of each item are coming back.</p>${o.items.map(i => `<div class="tot"><label for="ri${i.id}" style="margin:0;color:var(--iv)">${esc(i.name)}<span class="mu"> ${esc(i.color)} Â· ${esc(i.size)} Â· bought ${i.qty}</span></label><select id="ri${i.id}" data-item="${i.id}" style="width:80px">${Array.from({ length: i.qty + 1 }, (_, n) => `<option>${n}</option>`).join('')}</select></div>`).join('')}
       <div class="f" style="margin-top:14px"><label for="rreason">Reason</label><textarea id="rreason" maxlength="500" required minlength="5" placeholder="What did the customer say?"></textarea></div><p class="err" id="rnerr" role="alert"></p><div class="acts"><button class="btn" type="submit">Log return</button></div></form>` });
   } catch (e) { setDrawer({ body: `<div class="stateerr"><p>${esc(e.message)}</p></div>` }); }
 }
@@ -438,17 +438,17 @@ VIEWS.customers = main => {
   const s = lstate('customers', { q: '', sort: 'recent', page: 1, per_page: 20 });
   main.innerHTML = `<div class="ph"><div><h2>Customers</h2><p>Everyone who has ordered. Details are visible only to you.</p></div></div>${filterBar('customers', [{ f: 'q', label: 'Search', ph: 'Name, phone or email', cls: 'grow' }, { f: 'sort', label: 'Sort by', type: 'select', opts: [['recent', 'Newest customers'], ['name', 'Name A to Z'], ['orders', 'Most orders'], ['spent', 'Highest spend']] }])}<div class="box" id="clist"></div>`;
   RELOAD.customers = () => fill($('#clist'), () => api('GET', '/api/owner/customers?' + qs(s)), r => !r.total ? empty('No customers found', '<p>Customers appear here after their first order.</p>') : table([
-    { h: 'Customer', c: r => `<button class="lnk" data-act="customer" data-phone="${esc(r.phone)}">${esc(r.name)}</button><div class="sub">${esc(r.phone)}${r.email ? ' · ' + esc(r.email) : ''}</div>` }, { h: 'Orders', c: r => r.orders, cls: 'r' },
-    { h: 'Spent', c: r => inr(r.spent), cls: 'r nw' }, { h: 'Last order', c: r => r.last_order ? fday(r.last_order) : '—' }, { h: 'Joined', c: r => fday(r.created_at) }], r.items, { act: 'customer', idKey: 'phone', label: 'Customers' }) + pager(r, 'customers', 'customers'));
+    { h: 'Customer', c: r => `<button class="lnk" data-act="customer" data-phone="${esc(r.phone)}">${esc(r.name)}</button><div class="sub">${esc(r.phone)}${r.email ? ' Â· ' + esc(r.email) : ''}</div>` }, { h: 'Orders', c: r => r.orders, cls: 'r' },
+    { h: 'Spent', c: r => inr(r.spent), cls: 'r nw' }, { h: 'Last order', c: r => r.last_order ? fday(r.last_order) : 'â€”' }, { h: 'Joined', c: r => fday(r.created_at) }], r.items, { act: 'customer', idKey: 'phone', label: 'Customers' }) + pager(r, 'customers', 'customers'));
   RELOAD.customers();
 };
 async function openCustomer(phone) {
-  openDrawer({ title: 'Customer', body: '<div class="load"><span class="sp"></span>Loading…</div>', wide: true });
+  openDrawer({ title: 'Customer', body: '<div class="load"><span class="sp"></span>Loadingâ€¦</div>', wide: true });
   try {
     const d = await api('GET', '/api/owner/customers/' + encodeURIComponent(phone)), u = d.customer;
-    setDrawer({ title: u.name, body: `<div class="sec"><p style="margin:0 0 6px"><a href="tel:${esc(u.phone)}">${esc(u.phone)}</a> · <a href="https://wa.me/91${esc(u.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>${u.email ? ` · <a href="mailto:${esc(u.email)}">${esc(u.email)}</a>` : ''}</p><p class="mu" style="margin:0">Customer since ${fday(u.created_at)}</p></div>
+    setDrawer({ title: u.name, body: `<div class="sec"><p style="margin:0 0 6px"><a href="tel:${esc(u.phone)}">${esc(u.phone)}</a> Â· <a href="https://wa.me/91${esc(u.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>${u.email ? ` Â· <a href="mailto:${esc(u.email)}">${esc(u.email)}</a>` : ''}</p><p class="mu" style="margin:0">Customer since ${fday(u.created_at)}</p></div>
       <div class="sec"><dl class="kv"><dt>Orders</dt><dd>${d.orders.length}</dd><dt>Order value</dt><dd>${inr(d.total_order_value)} (cancelled orders excluded)</dd><dt>Discounts used</dt><dd>${inr(d.total_discounts)}</dd></dl></div>
-      <div class="sec"><h3>Order history</h3>${d.orders.length ? table([{ h: 'Order', c: r => `<button class="lnk" data-act="order" data-id="${esc(r.id)}">${esc(r.id)}</button><div class="sub">${fdt(r.created_at)}</div>` }, { h: 'Total', c: r => inr(r.total), cls: 'r nw' }, { h: 'Coupon', c: r => esc(r.coupon_code || '—') }, { h: 'Status', c: r => stBadge(r.status) }], d.orders, { act: 'order', label: 'Order history' }) : empty('No orders')}</div>` });
+      <div class="sec"><h3>Order history</h3>${d.orders.length ? table([{ h: 'Order', c: r => `<button class="lnk" data-act="order" data-id="${esc(r.id)}">${esc(r.id)}</button><div class="sub">${fdt(r.created_at)}</div>` }, { h: 'Total', c: r => inr(r.total), cls: 'r nw' }, { h: 'Coupon', c: r => esc(r.coupon_code || 'â€”') }, { h: 'Status', c: r => stBadge(r.status) }], d.orders, { act: 'order', label: 'Order history' }) : empty('No orders')}</div>` });
   } catch (e) { setDrawer({ body: `<div class="stateerr"><p>${esc(e.message)}</p></div>` }); }
 }
 
@@ -467,7 +467,7 @@ VIEWS.products = async main => {
       { f: 'status', label: 'Visibility', type: 'select', opts: [['', 'All'], ['active', 'Live in store'], ['hidden', 'Hidden']] }, { f: 'stock', label: 'Stock', type: 'select', opts: [['', 'Any stock'], ['in', 'In stock'], ['low', 'Low stock'], ['out', 'Sold out']] },
       { f: 'sort', label: 'Sort by', type: 'select', opts: [['new', 'Newest first'], ['name', 'Name A to Z'], ['price_lo', 'Price: low to high'], ['price_hi', 'Price: high to low'], ['stock_lo', 'Stock: lowest first'], ['stock_hi', 'Stock: highest first']] }])}<div class="box" id="plist2"></div>`;
   RELOAD.products = () => fill($('#plist2'), () => api('GET', '/api/owner/products?' + qs(s)), r => !r.total ? empty('No products found', `<p>${s.q || s.category || s.status || s.stock ? 'Try clearing the filters.' : 'Add your first product to start selling.'}</p>`) : table([
-    { h: 'Product', cls: 'pn-c', c: r => `<div class="pn">${r.image ? `<img class="thumb" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="thumb" aria-hidden="true">${initial(r.name)}</span>`}<span><button class="lnk" data-act="prod-edit" data-id="${esc(r.id)}">${esc(r.name)}</button><div class="sub">${esc(r.sku)}${r.is_sample ? ' · sample' : ''}</div></span></div>` },
+    { h: 'Product', cls: 'pn-c', c: r => `<div class="pn">${r.image ? `<img class="thumb" src="${esc(r.image)}" alt="" loading="lazy">` : `<span class="thumb" aria-hidden="true">${initial(r.name)}</span>`}<span><button class="lnk" data-act="prod-edit" data-id="${esc(r.id)}">${esc(r.name)}</button><div class="sub">${esc(r.sku)}${r.is_sample ? ' Â· sample' : ''}</div></span></div>` },
     { h: 'Category', c: r => `${esc(r.category)}${r.subcategory ? `<div class="sub">${esc(r.subcategory)}</div>` : ''}` },
     { h: 'Price', cls: 'r nw', c: r => `${inr(r.price)}${r.discount ? `<span class="strike">${inr(r.mrp)}</span><div class="sub">${r.discount}% off</div>` : ''}` },
     { h: 'Stock', cls: 'r nw', c: r => `${r.stock}${r.stock === 0 ? ' ' + badge('Sold out', 'er') : r.low ? ' ' + badge(r.low + ' low', 'wn') : ''}` },
@@ -483,7 +483,7 @@ function fromProduct(p) {
   return { id: p.id, sku: p.sku, name: p.name, category: p.category, subcategory: p.subcategory, description: p.description, fabric: p.fabric, fit: p.fit, care: p.care, price: rs(p.price), mrp: rs(p.mrp), is_active: p.is_active, is_sample: p.is_sample, is_new: p.is_new, is_featured: p.is_featured, is_trending: p.is_trending, images: p.images.slice(), sizes, rows: rows.length ? rows : blankProduct().rows };
 }
 async function openProduct(id) {
-  openDrawer({ title: id ? 'Edit product' : 'Add product', body: '<div class="load"><span class="sp"></span>Loading…</div>', wide: true, guard: true });
+  openDrawer({ title: id ? 'Edit product' : 'Add product', body: '<div class="load"><span class="sp"></span>Loadingâ€¦</div>', wide: true, guard: true });
   try {
     const [cats, p] = await Promise.all([api('GET', '/api/owner/categories'), id ? api('GET', '/api/owner/products/' + encodeURIComponent(id)) : null]);
     CAT = cats; if (!cats.length) { setDrawer({ body: empty('Add a category first', '<p>Products need a category. Open Categories, add one, then come back.</p>') }); return; }
@@ -499,8 +499,8 @@ function productForm() {
   <div class="sec"><h3>Basics</h3><div class="fg c2"><div class="f"><label for="pf-name">Product name</label><input id="pf-name" maxlength="120" value="${esc(f.name)}" required></div><div class="f"><label for="pf-sku">SKU</label><input id="pf-sku" maxlength="40" value="${esc(f.sku)}" placeholder="GV-CS-001" required><div class="hint">Letters, digits, dot, dash. Must be unique.</div></div>
     <div class="f"><label for="pf-cat">Category</label><select id="pf-cat">${CAT.map(c => `<option ${c.name === f.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div><div class="f"><label for="pf-sub">Subcategory</label><select id="pf-sub">${subOpts(f.category, f.subcategory)}</select></div></div>
     <div class="f"><label for="pf-desc">Description</label><textarea id="pf-desc" maxlength="2000" rows="3">${esc(f.description)}</textarea></div>
-    <div class="fg c3"><div class="f"><label for="pf-fab">Fabric</label><input id="pf-fab" maxlength="60" value="${esc(f.fabric)}"></div><div class="f"><label for="pf-fit">Fit</label><input id="pf-fit" maxlength="30" value="${esc(f.fit)}" placeholder="Slim, Regular…"></div><div class="f"><label for="pf-care">Care</label><input id="pf-care" maxlength="300" value="${esc(f.care)}"></div></div></div>
-  <div class="sec"><h3>Pricing</h3><div class="fg c3"><div class="f"><label for="pf-mrp">MRP (₹)</label><input id="pf-mrp" inputmode="decimal" value="${esc(f.mrp)}" placeholder="1200"></div><div class="f"><label for="pf-disc">Discount (%)</label><input id="pf-disc" inputmode="decimal" placeholder="20"></div><div class="f"><label for="pf-price">Selling price (₹)</label><input id="pf-price" inputmode="decimal" value="${esc(f.price)}" placeholder="960"></div></div><div class="hint" id="pf-pnote" aria-live="polite"></div></div>
+    <div class="fg c3"><div class="f"><label for="pf-fab">Fabric</label><input id="pf-fab" maxlength="60" value="${esc(f.fabric)}"></div><div class="f"><label for="pf-fit">Fit</label><input id="pf-fit" maxlength="30" value="${esc(f.fit)}" placeholder="Slim, Regularâ€¦"></div><div class="f"><label for="pf-care">Care</label><input id="pf-care" maxlength="300" value="${esc(f.care)}"></div></div></div>
+  <div class="sec"><h3>Pricing</h3><div class="fg c3"><div class="f"><label for="pf-mrp">MRP (â‚¹)</label><input id="pf-mrp" inputmode="decimal" value="${esc(f.mrp)}" placeholder="1200"></div><div class="f"><label for="pf-disc">Discount (%)</label><input id="pf-disc" inputmode="decimal" placeholder="20"></div><div class="f"><label for="pf-price">Selling price (â‚¹)</label><input id="pf-price" inputmode="decimal" value="${esc(f.price)}" placeholder="960"></div></div><div class="hint" id="pf-pnote" aria-live="polite"></div></div>
   <div class="sec"><h3>Photos</h3><p class="hint" style="margin:0 0 10px">The first photo is the main one. Up to 8 photos, JPG, PNG or WebP.</p><div class="gal" id="gal"></div><input type="file" id="pf-files" accept="image/jpeg,image/png,image/webp" multiple hidden></div>
   <div class="sec"><h3>Colours, sizes and stock</h3><p class="hint" style="margin:0">Leave a box empty if that size is not offered in that colour. Enter 0 for sold out.</p><div class="szs" id="szs"></div><div class="inl" style="margin-bottom:10px"><input id="pf-newsz" maxlength="12" placeholder="Other size, e.g. 32" style="max-width:190px" aria-label="Add another size"><button class="btn ghost sm" type="button" data-act="szadd">Add size</button></div><div class="mx" id="mx"></div><div class="acts"><button class="btn ghost sm" type="button" data-act="coladd">Add colour</button></div></div>
   <div class="sec"><h3>Visibility</h3><label class="chk"><input type="checkbox" id="pf-active" ${f.is_active ? 'checked' : ''}> Show in the store</label><label class="chk"><input type="checkbox" id="pf-new" ${f.is_new ? 'checked' : ''}> Mark as a new arrival</label><label class="chk"><input type="checkbox" id="pf-feat" ${f.is_featured ? 'checked' : ''}> Featured on the home page</label><label class="chk"><input type="checkbox" id="pf-trend" ${f.is_trending ? 'checked' : ''}> Trending (shown among best sellers)</label>${f.is_sample ? `<label class="chk"><input type="checkbox" id="pf-sample" checked> Label as a sample product on the storefront</label>` : ''}</div>
@@ -508,7 +508,7 @@ function productForm() {
 }
 function renderGal() {
   const g = $('#gal'); if (!g) return;
-  g.innerHTML = F.images.map((u, i) => `<div class="gi"><img src="${esc(u)}" alt="Product photo ${i + 1}">${i === 0 ? '<span class="bd gd mn">Main</span>' : ''}<div class="gb"><button type="button" data-act="gmove" data-i="${i}" data-d="-1" aria-label="Move photo ${i + 1} earlier" ${i === 0 ? 'disabled' : ''}>‹</button><button type="button" data-act="gdel" data-i="${i}" aria-label="Remove photo ${i + 1}">✕</button><button type="button" data-act="gmove" data-i="${i}" data-d="1" aria-label="Move photo ${i + 1} later" ${i === F.images.length - 1 ? 'disabled' : ''}>›</button></div></div>`).join('') +
+  g.innerHTML = F.images.map((u, i) => `<div class="gi"><img src="${esc(u)}" alt="Product photo ${i + 1}">${i === 0 ? '<span class="bd gd mn">Main</span>' : ''}<div class="gb"><button type="button" data-act="gmove" data-i="${i}" data-d="-1" aria-label="Move photo ${i + 1} earlier" ${i === 0 ? 'disabled' : ''}>â€¹</button><button type="button" data-act="gdel" data-i="${i}" aria-label="Remove photo ${i + 1}">âœ•</button><button type="button" data-act="gmove" data-i="${i}" data-d="1" aria-label="Move photo ${i + 1} later" ${i === F.images.length - 1 ? 'disabled' : ''}>â€º</button></div></div>`).join('') +
     (F.images.length < 8 ? `<button type="button" class="add-img" data-act="gadd"><span>+ Add photos</span></button>` : '');
 }
 function syncMx() { $$('#mx tr[data-r]').forEach(tr => { const r = F.rows[+tr.dataset.r]; if (!r) return; r.color = $('[data-c=name]', tr).value; r.hex = $('[data-c=hex]', tr).value; $$('input[data-sz]', tr).forEach(i => { r.stocks[i.dataset.sz] = i.value; }); }); }
@@ -516,7 +516,7 @@ function renderMx() {
   const all = [...new Set([...PRESET, ...F.sizes])].sort(sizeCmp);
   $('#szs').innerHTML = all.map(s => `<button type="button" class="chip" aria-pressed="${F.sizes.includes(s)}" data-act="szt" data-sz="${esc(s)}">${esc(s)}</button>`).join('');
   const sz = F.sizes.slice().sort(sizeCmp);
-  $('#mx').innerHTML = `<table><thead><tr><th scope="col">Colour</th>${sz.map(s => `<th scope="col">${esc(s)}</th>`).join('')}<th><span class="sr-only" style="position:absolute;left:-999px">Remove</span></th></tr></thead><tbody>${F.rows.map((r, i) => `<tr data-r="${i}"><td><div class="cn"><input type="color" data-c="hex" value="${esc(r.hex)}" aria-label="Swatch colour"><input type="text" data-c="name" value="${esc(r.color)}" maxlength="30" placeholder="Colour name" aria-label="Colour name"></div></td>${sz.map(s => `<td><input type="number" min="0" max="100000" data-sz="${esc(s)}" value="${esc(r.stocks[s] ?? '')}" aria-label="Stock for ${esc(r.color || 'colour')} ${esc(s)}"></td>`).join('')}<td><button type="button" class="btn danger sm" data-act="coldel" data-i="${i}" aria-label="Remove colour">✕</button></td></tr>`).join('')}</tbody></table>`;
+  $('#mx').innerHTML = `<table><thead><tr><th scope="col">Colour</th>${sz.map(s => `<th scope="col">${esc(s)}</th>`).join('')}<th><span class="sr-only" style="position:absolute;left:-999px">Remove</span></th></tr></thead><tbody>${F.rows.map((r, i) => `<tr data-r="${i}"><td><div class="cn"><input type="color" data-c="hex" value="${esc(r.hex)}" aria-label="Swatch colour"><input type="text" data-c="name" value="${esc(r.color)}" maxlength="30" placeholder="Colour name" aria-label="Colour name"></div></td>${sz.map(s => `<td><input type="number" min="0" max="100000" data-sz="${esc(s)}" value="${esc(r.stocks[s] ?? '')}" aria-label="Stock for ${esc(r.color || 'colour')} ${esc(s)}"></td>`).join('')}<td><button type="button" class="btn danger sm" data-act="coldel" data-i="${i}" aria-label="Remove colour">âœ•</button></td></tr>`).join('')}</tbody></table>`;
 }
 function priceNote() {
   const mrp = money($('#pf-mrp').value), price = money($('#pf-price').value), n = $('#pf-pnote'); if (!n) return;
@@ -529,22 +529,118 @@ function onPriceInput(id) {
   priceNote();
 }
 async function prepImage(f) {
-  const read = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
-  if (f.size <= 1.5e6) return read(f);
-  const url = URL.createObjectURL(f);
+  if (!f || !f.size) throw new Error('The selected file is empty.');
+  if (f.size > 20_000_000) throw new Error('Choose an image smaller than 20 MB before compression.');
+
+  let bitmap = null;
+  let source = null;
+  let objectUrl = null;
+
   try {
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That image could not be read')); i.src = url; });
-    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .88)); return read(blob);
-  } finally { URL.revokeObjectURL(url); }
+    if (typeof createImageBitmap === 'function') {
+      try {
+        bitmap = await createImageBitmap(f);
+        source = bitmap;
+      } catch (_) {
+        bitmap = null;
+      }
+    }
+
+    if (!source) {
+      objectUrl = URL.createObjectURL(f);
+      source = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('This image format cannot be decoded by your browser.'));
+        img.src = objectUrl;
+      });
+    }
+
+    const width = source.width;
+    const height = source.height;
+
+    if (!width || !height) throw new Error('The selected image has invalid dimensions.');
+
+    const scale = Math.min(1, 1920 / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Image processing is unavailable in this browser.');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+
+    let blob = null;
+    for (const quality of [0.88, 0.82, 0.76, 0.70, 0.64, 0.58]) {
+      blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(result => {
+          if (result) resolve(result);
+          else reject(new Error('Image compression failed. Try another image.'));
+        }, 'image/jpeg', quality);
+      });
+
+      if (blob.size <= 2_800_000) break;
+    }
+
+    if (!blob || blob.size > 2_800_000) {
+      throw new Error('This image is too large to compress safely. Choose a smaller image.');
+    }
+
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        const comma = result.indexOf(',');
+        if (comma < 0) reject(new Error('Could not prepare the image for upload.'));
+        else resolve(result.slice(comma + 1));
+      };
+      reader.onerror = () => reject(new Error('Could not read the compressed image.'));
+      reader.readAsDataURL(blob);
+    });
+  } finally {
+    if (bitmap) bitmap.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
 }
+
 async function addImages(files) {
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+  const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+
   for (const f of files) {
-    if (F.images.length >= 8) { toast('A product can have up to 8 photos.', true); break; }
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { toast(`${f.name}: use a JPG, PNG or WebP image.`, true); continue; }
-    try { const r = await api('POST', '/api/owner/uploads', { data: await prepImage(f) }); F.images.push(r.url); dirty = true; renderGal(); }
-    catch (e) { toast(`${f.name}: ${e.message}`, true); }
+    if (F.images.length >= 8) {
+      toast('A product can have up to 8 photos.', true);
+      break;
+    }
+
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    const mime = (f.type || '').toLowerCase();
+
+    if (!allowedExtensions.includes(ext) ||
+        (mime && !allowedTypes.includes(mime))) {
+      toast(`${f.name}: choose a JPG, PNG or WebP image.`, true);
+      continue;
+    }
+
+    try {
+      const data = await prepImage(f);
+      const result = await api('POST', '/api/owner/uploads', { data });
+
+      if (!result || typeof result.url !== 'string' ||
+          !result.url.startsWith('/uploads/products/')) {
+        throw new Error('The server did not return a valid image URL.');
+      }
+
+      F.images.push(result.url);
+      dirty = true;
+      renderGal();
+      toast(`${f.name}: photo uploaded successfully.`);
+    } catch (e) {
+      toast(`${f.name}: ${e.message || 'Upload failed. Please try again.'}`, true);
+    }
   }
 }
 async function saveProduct(form) {
@@ -575,7 +671,7 @@ VIEWS.categories = main => {
   main.innerHTML = `<div class="ph"><div><h2>Categories</h2><p>Organise the catalogue. Customers browse by category; subcategories refine it.</p></div></div>
     <form class="bar" data-form="catnew" style="max-width:520px"><div class="grow"><label for="cn-name">New category</label><input id="cn-name" maxlength="60" placeholder="For example: Blazers" required></div><div class="fit"><button class="btn" type="submit">Add category</button></div></form><div class="box" id="catbox"></div>`;
   RELOAD.categories = () => fill($('#catbox'), () => api('GET', '/api/owner/categories'), t => { CAT = t; return !t.length ? empty('No categories yet', '<p>Add your first category above.</p>') : t.map(c => `<section class="panel"><div class="ph" style="margin:0 0 8px"><div><h3>${esc(c.name)}</h3><span class="mu">${c.products} product${c.products === 1 ? '' : 's'}</span></div><div class="acts" style="margin:0"><button class="btn ghost sm" data-act="sub-add" data-id="${c.id}" data-name="${esc(c.name)}">Add subcategory</button><button class="btn ghost sm" data-act="cat-ren" data-id="${c.id}" data-name="${esc(c.name)}">Rename</button><button class="btn danger sm" data-act="cat-del" data-id="${c.id}" data-name="${esc(c.name)}">Delete</button></div></div>
-      ${c.children.length ? c.children.map(s => `<div class="tot" style="border-top:1px solid #24211c"><span>${esc(s.name)} <span class="mu">· ${s.products} product${s.products === 1 ? '' : 's'}</span></span><span class="acts" style="margin:0"><button class="btn ghost sm" data-act="cat-ren" data-id="${s.id}" data-name="${esc(s.name)}">Rename</button><button class="btn danger sm" data-act="cat-del" data-id="${s.id}" data-name="${esc(s.name)}">Delete</button></span></div>`).join('') : '<p class="mu" style="margin:0">No subcategories.</p>'}</section>`).join(''); });
+      ${c.children.length ? c.children.map(s => `<div class="tot" style="border-top:1px solid #24211c"><span>${esc(s.name)} <span class="mu">Â· ${s.products} product${s.products === 1 ? '' : 's'}</span></span><span class="acts" style="margin:0"><button class="btn ghost sm" data-act="cat-ren" data-id="${s.id}" data-name="${esc(s.name)}">Rename</button><button class="btn danger sm" data-act="cat-del" data-id="${s.id}" data-name="${esc(s.name)}">Delete</button></span></div>`).join('') : '<p class="mu" style="margin:0">No subcategories.</p>'}</section>`).join(''); });
   RELOAD.categories();
 };
 
@@ -628,8 +724,8 @@ function openCoupon(id) {
     <div class="f"><label for="cp-code">Code</label><input id="cp-code" maxlength="20" value="${esc(c ? c.code : '')}" placeholder="FESTIVE10" ${c ? 'disabled' : ''} style="text-transform:uppercase"><div class="hint">${c ? 'The code cannot be changed. Archive it and create a new one.' : '3 to 20 letters or digits.'}</div></div>
     <div class="f"><label for="cp-type">Type</label><select id="cp-type" ${c ? 'disabled' : ''}><option value="percent" ${ty === 'percent' ? 'selected' : ''}>Percentage off</option><option value="fixed" ${ty === 'fixed' ? 'selected' : ''}>Fixed amount off</option><option value="free_shipping" ${ty === 'free_shipping' ? 'selected' : ''}>Free shipping</option></select></div>
     <div class="f" id="cp-vw"><label for="cp-val" id="cp-vl">Value</label><input id="cp-val" inputmode="decimal" value="${c ? esc(ty === 'percent' ? c.discount_value : rs(c.discount_value)) : ''}"></div>
-    <div class="f"><label for="cp-min">Minimum order (₹)</label><input id="cp-min" inputmode="decimal" value="${c && c.minimum_order_amount ? rs(c.minimum_order_amount) : ''}" placeholder="0 for none"></div>
-    <div class="f" id="cp-mw"><label for="cp-max">Maximum discount (₹)</label><input id="cp-max" inputmode="decimal" value="${c && c.maximum_discount ? rs(c.maximum_discount) : ''}" placeholder="0 for no cap"></div>
+    <div class="f"><label for="cp-min">Minimum order (â‚¹)</label><input id="cp-min" inputmode="decimal" value="${c && c.minimum_order_amount ? rs(c.minimum_order_amount) : ''}" placeholder="0 for none"></div>
+    <div class="f" id="cp-mw"><label for="cp-max">Maximum discount (â‚¹)</label><input id="cp-max" inputmode="decimal" value="${c && c.maximum_discount ? rs(c.maximum_discount) : ''}" placeholder="0 for no cap"></div>
     <div class="f"><label for="cp-lim">Total uses allowed</label><input id="cp-lim" inputmode="numeric" value="${c && c.global_usage_limit ? c.global_usage_limit : ''}" placeholder="0 for unlimited">${c ? `<div class="hint">Used so far: ${c.usage_count}</div>` : ''}</div>
     <div class="f"><label for="cp-per">Uses per customer</label><input id="cp-per" inputmode="numeric" value="${c && c.per_customer_limit ? c.per_customer_limit : ''}" placeholder="0 for unlimited"></div>
     <div class="f"><label for="cp-st">Starts on</label><input id="cp-st" type="date" value="${day(c && c.starts_at)}"></div><div class="f"><label for="cp-en">Expires on</label><input id="cp-en" type="date" value="${day(c && c.expires_at)}"><div class="hint">Valid until the end of this day.</div></div></div>
@@ -638,7 +734,7 @@ function openCoupon(id) {
 }
 function syncCouponType() {
   const t = $('#cp-type'); if (!t) return;
-  $('#cp-vw').hidden = t.value === 'free_shipping'; $('#cp-mw').hidden = t.value !== 'percent'; $('#cp-vl').textContent = t.value === 'percent' ? 'Percentage (1 to 100)' : 'Amount off (₹)';
+  $('#cp-vw').hidden = t.value === 'free_shipping'; $('#cp-mw').hidden = t.value !== 'percent'; $('#cp-vl').textContent = t.value === 'percent' ? 'Percentage (1 to 100)' : 'Amount off (â‚¹)';
 }
 async function saveCoupon(form) {
   const id = form.dataset.id, err = $('#cp-err'), fail = m => { err.textContent = m; toast(m, true); }, g = x => $('#' + x).value.trim(); err.textContent = '';
@@ -658,7 +754,7 @@ async function saveCoupon(form) {
   } catch (e) { fail(e.message); }
 }
 async function couponHistory(code) {
-  openDrawer({ title: 'Uses of ' + code, body: '<div class="load"><span class="sp"></span>Loading…</div>', wide: true });
+  openDrawer({ title: 'Uses of ' + code, body: '<div class="load"><span class="sp"></span>Loadingâ€¦</div>', wide: true });
   try {
     const L = await api('GET', '/api/owner/redemptions?' + qs({ coupon: code }));
     setDrawer({ body: L.length ? table([{ h: 'Customer', c: r => `${esc(r.customer_name_snapshot)}<div class="sub">${esc(r.customer_phone_snapshot)}</div>` }, { h: 'Order', c: r => `<button class="lnk" data-act="order" data-id="${esc(r.order_id)}">${esc(r.order_id)}</button>` },
@@ -672,14 +768,14 @@ const istInput = iso => { const p = new Intl.DateTimeFormat('en-CA', { timeZone:
 const fromIst = v => v ? v + ':00+05:30' : '';
 const addDays = (v, n) => { const d = new Date(v + ':00+05:30'); d.setUTCDate(d.getUTCDate() + n); return istInput(d.toISOString()); };
 const offerText = o => ({ percent: `${o.discount_value}% off`, fixed: `${inr(o.discount_value)} off`, bundle_price: `Bundle price ${inr(o.discount_value)}`, cheapest_free: `Cheapest ${o.discount_value} free` }[o.discount_type]);
-const groupText = o => o.kind === 'COMBO' ? o.groups.map(g => `${g.qty} × ${g.label || 'items'}`).join(' + ') : (o.scope.all ? 'Every product' : [...(o.scope.categories || []), ...((o.scope.products || []).length ? [`${o.scope.products.length} product(s)`] : [])].join(', '));
+const groupText = o => o.kind === 'COMBO' ? o.groups.map(g => `${g.qty} Ã— ${g.label || 'items'}`).join(' + ') : (o.scope.all ? 'Every product' : [...(o.scope.categories || []), ...((o.scope.products || []).length ? [`${o.scope.products.length} product(s)`] : [])].join(', '));
 let OFFERS = [], PICK = null, OF = null;
 VIEWS.offers = main => {
   const s = lstate('offers', { status: '' });
   main.innerHTML = `<div class="ph"><div><h2>Offers</h2><p>Time-limited discounts and combo deals. The server decides whether an offer is live, so an offer stops on its own the moment it ends.</p></div><button class="btn" data-act="of-new">New offer</button></div>
     ${filterBar('offers', [{ f: 'status', label: 'Status', type: 'select', opts: [['', 'All'], ...Object.entries(OFF_LABEL)] }])}<div class="box" id="oflist"></div>`;
   RELOAD.offers = () => fill($('#oflist'), async () => (OFFERS = await api('GET', '/api/owner/offers')), L => { L = L.filter(o => !s.status || o.status === s.status); return !L.length ? empty('No offers here', '<p>Create an offer such as a 3-day festival or a shirt and pant combo.</p>') : table([
-    { h: 'Offer', c: o => `<button class="lnk" data-act="of-edit" data-id="${o.id}">${esc(o.name)}</button><div class="sub">${o.kind === 'COMBO' ? 'Combo' : 'Product offer'} · ${esc(groupText(o))}</div>` },
+    { h: 'Offer', c: o => `<button class="lnk" data-act="of-edit" data-id="${o.id}">${esc(o.name)}</button><div class="sub">${o.kind === 'COMBO' ? 'Combo' : 'Product offer'} Â· ${esc(groupText(o))}</div>` },
     { h: 'Discount', c: o => esc(offerText(o)) }, { h: 'Runs (India time)', c: o => `${fdt(o.starts_at)}<div class="sub">to ${fdt(o.ends_at)}</div>` }, { h: 'Status', c: o => badge(OFF_LABEL[o.status], OFF_CLS[o.status]) },
     { h: 'Used', cls: 'r nw', c: o => `${o.orders} order${o.orders === 1 ? '' : 's'}${o.max_uses ? `<div class="sub">${o.used_count} of ${o.max_uses} uses</div>` : ''}<div class="sub">${inr(o.discount_given)} given</div>` },
     { h: 'Actions', cls: 'act', c: o => `<button class="btn ghost sm" data-act="of-edit" data-id="${o.id}">Edit</button> ${o.status === 'PAUSED' ? `<button class="btn ghost sm" data-act="of-do" data-do="resume" data-id="${o.id}">Resume</button>` : o.status === 'ACTIVE' || o.status === 'SCHEDULED' ? `<button class="btn ghost sm" data-act="of-do" data-do="pause" data-id="${o.id}">Pause</button>` : ''} ${o.status !== 'EXPIRED' ? `<button class="btn ghost sm" data-act="of-end" data-id="${o.id}" data-name="${esc(o.name)}">End now</button>` : ''} <button class="btn ghost sm" data-act="of-usage" data-id="${o.id}" data-name="${esc(o.name)}">Usage</button> <button class="btn danger sm" data-act="of-del" data-id="${o.id}" data-name="${esc(o.name)}">Delete</button>` }], L, { label: 'Offers' }); });
@@ -718,8 +814,8 @@ function offerForm() {
   <p class="err" id="of-err" role="alert"></p></form>`;
 }
 function ofHint() {
-  const t = $('#of-type').value, h = { percent: 'Whole number from 1 to 95.', fixed: 'Rupees. An item never goes below ₹1.', bundle_price: 'Rupees. The total price for one complete set.', cheapest_free: 'How many of the cheapest items in each set are free.' }[t];
-  $('#of-vl').textContent = { percent: 'Percentage (%)', fixed: 'Amount off (₹)', bundle_price: 'Bundle price (₹)', cheapest_free: 'Free items per set' }[t]; $('#of-hint').textContent = h;
+  const t = $('#of-type').value, h = { percent: 'Whole number from 1 to 95.', fixed: 'Rupees. An item never goes below â‚¹1.', bundle_price: 'Rupees. The total price for one complete set.', cheapest_free: 'How many of the cheapest items in each set are free.' }[t];
+  $('#of-vl').textContent = { percent: 'Percentage (%)', fixed: 'Amount off (â‚¹)', bundle_price: 'Bundle price (â‚¹)', cheapest_free: 'Free items per set' }[t]; $('#of-hint').textContent = h;
 }
 function syncOF() {  // pull the text fields into OF before any re-render
   if (!$('#offform')) return;
@@ -729,7 +825,7 @@ function syncOF() {  // pull the text fields into OF before any re-render
 }
 const blankOffer = () => { const st = istInput(new Date().toISOString()); return { id: null, name: '', description: '', kind: 'PRODUCT', discount_type: 'percent', value: '', starts: st, ends: addDays(st, 3), max_uses: 0, allow_coupon: true, scope: { all: false, cats: new Set(), prods: new Set() }, groups: [{ label: '', qty: 2, cats: new Set(), prods: new Set() }] }; };
 async function openOffer(id) {
-  openDrawer({ title: id ? 'Edit offer' : 'New offer', body: '<div class="load"><span class="sp"></span>Loading…</div>', wide: true, guard: true });
+  openDrawer({ title: id ? 'Edit offer' : 'New offer', body: '<div class="load"><span class="sp"></span>Loadingâ€¦</div>', wide: true, guard: true });
   try {
     await loadPick(); let f = blankOffer();
     if (id) {
@@ -771,7 +867,7 @@ function openCampaign(id) {
   const c = id ? CAMPS.find(x => x.id === +id) : null, day = v => v ? v.slice(0, 10) : '';
   openDrawer({ title: c ? 'Edit campaign' : 'New campaign', guard: true, footer: '<button class="btn ghost" type="button" data-act="close">Cancel</button><button class="btn" type="submit" form="cmform">' + (c ? 'Save changes' : 'Create campaign') + '</button>', body: `<form id="cmform" data-form="campaign" data-id="${c ? c.id : ''}" novalidate>
     <div class="f"><label for="cm-t">Title</label><input id="cm-t" maxlength="100" value="${esc(c ? c.title : '')}" required></div><div class="f"><label for="cm-d">Text</label><textarea id="cm-d" maxlength="500" rows="3">${esc(c ? c.description : '')}</textarea></div>
-    <div class="fg c2"><div class="f"><label for="cm-x">Offer text</label><input id="cm-x" maxlength="100" value="${esc(c ? c.discount_text : '')}" placeholder="Use FESTIVE10 for 10% off"></div><div class="f"><label for="cm-b">Banner image link</label><input id="cm-b" maxlength="500" value="${esc(c ? c.banner_image : '')}" placeholder="/uploads/products/… or https://…"><div class="hint">Optional. Must start with / or https://</div></div>
+    <div class="fg c2"><div class="f"><label for="cm-x">Offer text</label><input id="cm-x" maxlength="100" value="${esc(c ? c.discount_text : '')}" placeholder="Use FESTIVE10 for 10% off"></div><div class="f"><label for="cm-b">Banner image link</label><input id="cm-b" maxlength="500" value="${esc(c ? c.banner_image : '')}" placeholder="/uploads/products/â€¦ or https://â€¦"><div class="hint">Optional. Must start with / or https://</div></div>
     <div class="f"><label for="cm-s">Starts on</label><input id="cm-s" type="date" value="${day(c && c.starts_at)}" required></div><div class="f"><label for="cm-e">Ends on</label><input id="cm-e" type="date" value="${day(c && c.ends_at)}" required></div></div>
     <label class="chk"><input type="checkbox" id="cm-a" ${!c || c.is_active ? 'checked' : ''}> Show on the storefront</label><p class="err" id="cm-err" role="alert"></p></form>` });
 }
@@ -790,7 +886,7 @@ VIEWS.reviews = main => {
   main.innerHTML = `<div class="ph"><div><h2>Reviews</h2><p>Only customers with a delivered order can review. A review appears on the storefront once you approve it.</p></div></div>
     ${filterBar('reviews', [{ f: 'q', label: 'Search', ph: 'Customer, product or text', cls: 'grow' }, { f: 'status', label: 'Status', type: 'select', opts: [['', 'All'], ['PENDING', 'Waiting for you'], ['APPROVED', 'Approved'], ['REJECTED', 'Rejected']] },
       { f: 'rating', label: 'Rating', type: 'select', opts: [['', 'Any rating'], ...[5, 4, 3, 2, 1].map(n => [n, n + ' stars'])] }, { f: 'sort', label: 'Sort by', type: 'select', opts: [['new', 'Newest first'], ['old', 'Oldest first'], ['high', 'Highest rating'], ['low', 'Lowest rating']] }])}<div class="box" id="rvlist"></div>`;
-  RELOAD.reviews = () => fill($('#rvlist'), () => api('GET', '/api/owner/reviews?' + qs(s)), r => !r.total ? empty('No reviews here', '<p>Reviews from verified buyers show up for moderation.</p>') : r.items.map(v => `<article class="panel"><div class="ph" style="margin:0 0 6px"><div><span class="gold" aria-label="${v.rating} out of 5">${stars(v.rating)}</span> <b>${esc(v.product_name)}</b><div class="mu">${esc(v.customer_name)} · order ${esc(v.order_id || '')} · ${fdt(v.created_at)}</div></div>${badge(v.status === 'PENDING' ? 'Waiting' : v.status === 'APPROVED' ? 'Approved' : 'Rejected', v.status === 'APPROVED' ? 'ok' : v.status === 'REJECTED' ? 'er' : 'wn')}</div>
+  RELOAD.reviews = () => fill($('#rvlist'), () => api('GET', '/api/owner/reviews?' + qs(s)), r => !r.total ? empty('No reviews here', '<p>Reviews from verified buyers show up for moderation.</p>') : r.items.map(v => `<article class="panel"><div class="ph" style="margin:0 0 6px"><div><span class="gold" aria-label="${v.rating} out of 5">${stars(v.rating)}</span> <b>${esc(v.product_name)}</b><div class="mu">${esc(v.customer_name)} Â· order ${esc(v.order_id || '')} Â· ${fdt(v.created_at)}</div></div>${badge(v.status === 'PENDING' ? 'Waiting' : v.status === 'APPROVED' ? 'Approved' : 'Rejected', v.status === 'APPROVED' ? 'ok' : v.status === 'REJECTED' ? 'er' : 'wn')}</div>
       <p style="white-space:pre-wrap;margin:0 0 10px">${esc(v.body)}</p><div class="acts" style="margin:0">${v.status !== 'APPROVED' ? `<button class="btn sm" data-act="rv-set" data-id="${v.id}" data-s="APPROVED">Approve</button>` : ''}${v.status !== 'REJECTED' ? `<button class="btn ghost sm" data-act="rv-set" data-id="${v.id}" data-s="REJECTED">Reject</button>` : ''}<button class="btn danger sm" data-act="rv-del" data-id="${v.id}">Delete</button></div></article>`).join('') + pager(r, 'reviews', 'reviews'));
   RELOAD.reviews();
 };
@@ -802,13 +898,13 @@ VIEWS.messages = main => {
   const s = lstate('messages', { q: '', status: '', sort: 'new', page: 1, per_page: 20 });
   main.innerHTML = `<div class="ph"><div><h2>Messages</h2><p>Enquiries sent from the storefront. Reply by phone or WhatsApp, then mark them replied.</p></div></div>${filterBar('messages', [{ f: 'q', label: 'Search', ph: 'Name, contact or text', cls: 'grow' }, { f: 'status', label: 'Status', type: 'select', opts: [['', 'All'], ...Object.entries(MSG_LABEL)] }, { f: 'sort', label: 'Sort by', type: 'select', opts: [['new', 'Newest first'], ['old', 'Oldest first']] }])}<div class="box" id="mglist"></div>`;
   RELOAD.messages = () => fill($('#mglist'), () => api('GET', '/api/owner/messages?' + qs(s)), r => { MCACHE = Object.fromEntries(r.items.map(m => [m.id, m])); return !r.total ? empty('No messages', '<p>Customer enquiries appear here.</p>') : table([
-    { h: 'Message', c: m => `<button class="lnk" data-act="msg-open" data-id="${m.id}">${esc(m.subject)}</button><div class="sub">${esc(m.body.length > 70 ? m.body.slice(0, 70) + '…' : m.body)}</div>` }, { h: 'From', c: m => `${esc(m.name)}<div class="sub">${esc(m.phone || m.email || '')}</div>` },
+    { h: 'Message', c: m => `<button class="lnk" data-act="msg-open" data-id="${m.id}">${esc(m.subject)}</button><div class="sub">${esc(m.body.length > 70 ? m.body.slice(0, 70) + 'â€¦' : m.body)}</div>` }, { h: 'From', c: m => `${esc(m.name)}<div class="sub">${esc(m.phone || m.email || '')}</div>` },
     { h: 'Received', c: m => fdt(m.created_at) }, { h: 'Status', c: m => badge(MSG_LABEL[m.status], MSG_CLS[m.status]) }], r.items, { act: 'msg-open', label: 'Messages' }) + pager(r, 'messages', 'messages'); });
   RELOAD.messages();
 };
 function msgHtml(m) {
   return `<div class="sec"><div class="inl" style="justify-content:space-between">${badge(MSG_LABEL[m.status], MSG_CLS[m.status])}<span class="mu">${fdt(m.created_at)}</span></div></div>
-  <div class="sec"><h3>${esc(m.subject)}</h3><p style="white-space:pre-wrap;margin:0 0 12px">${esc(m.body)}</p><p style="margin:0"><b>${esc(m.name)}</b>${m.phone ? ` · <a href="tel:${esc(m.phone)}">${esc(m.phone)}</a> · <a href="https://wa.me/91${esc(m.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}${m.email ? ` · <a href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : ''}</p></div>
+  <div class="sec"><h3>${esc(m.subject)}</h3><p style="white-space:pre-wrap;margin:0 0 12px">${esc(m.body)}</p><p style="margin:0"><b>${esc(m.name)}</b>${m.phone ? ` Â· <a href="tel:${esc(m.phone)}">${esc(m.phone)}</a> Â· <a href="https://wa.me/91${esc(m.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}${m.email ? ` Â· <a href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : ''}</p></div>
   <div class="sec"><h3>Your reply</h3><div class="f"><label for="mreply">Note of what you told the customer</label><textarea id="mreply" maxlength="2000" rows="3">${esc(m.owner_reply || '')}</textarea><div class="hint">Saved for your records. Send the reply by phone, WhatsApp or email.</div></div>
   <div class="acts"><button class="btn" data-act="msg-save" data-id="${m.id}" data-s="REPLIED">Save and mark replied</button><button class="btn ghost" data-act="msg-save" data-id="${m.id}" data-s="CLOSED">Close</button>${m.status !== 'NEW' ? `<button class="btn ghost" data-act="msg-save" data-id="${m.id}" data-s="NEW">Mark unread</button>` : ''}<button class="btn danger" data-act="msg-del" data-id="${m.id}">Delete</button></div></div>`;
 }
@@ -823,8 +919,8 @@ VIEWS.settings = main => {
   RELOAD.settings = () => fill($('#setbox'), () => api('GET', '/api/settings'), s => `<form data-form="settings" novalidate>
     <section class="panel"><h3>Store contact details</h3><div class="fg c2"><div class="f"><label for="s-store_name">Store name</label><input id="s-store_name" maxlength="80" placeholder="GOOD VIBES" value="${esc(s.store_name || '')}"></div><div class="f"><label for="s-phone">Phone</label><input id="s-phone" maxlength="20" value="${esc(s.phone || '')}"></div>
       <div class="f"><label for="s-whatsapp">WhatsApp number</label><input id="s-whatsapp" maxlength="15" inputmode="numeric" value="${esc(s.whatsapp || '')}" placeholder="919876543210"><div class="hint">Digits with country code, no spaces or +.</div></div><div class="f"><label for="s-email">Email</label><input id="s-email" type="email" maxlength="120" value="${esc(s.email || '')}"></div>
-      <div class="f"><label for="s-address">Address</label><input id="s-address" maxlength="300" value="${esc(s.address || '')}"></div><div class="f"><label for="s-opening_hours">Opening hours</label><input id="s-opening_hours" maxlength="120" value="${esc(s.opening_hours || '')}"></div><div class="f"><label for="s-map_url">Map link</label><input id="s-map_url" maxlength="500" value="${esc(s.map_url || '')}" placeholder="https://maps.google.com/…"></div></div></section>
-    <section class="panel"><h3>Shipping</h3><div class="fg c2"><div class="f"><label for="s-shipping_fee">Shipping charge (₹)</label><input id="s-shipping_fee" inputmode="decimal" value="${esc(rs(+s.shipping_fee || 0))}"></div><div class="f"><label for="s-free_shipping_threshold">Free shipping on orders from (₹)</label><input id="s-free_shipping_threshold" inputmode="decimal" value="${esc(rs(+s.free_shipping_threshold || 0))}"><div class="hint">Orders at or above this subtotal ship free. Enter 0 to make all shipping free.</div></div></div></section>
+      <div class="f"><label for="s-address">Address</label><input id="s-address" maxlength="300" value="${esc(s.address || '')}"></div><div class="f"><label for="s-opening_hours">Opening hours</label><input id="s-opening_hours" maxlength="120" value="${esc(s.opening_hours || '')}"></div><div class="f"><label for="s-map_url">Map link</label><input id="s-map_url" maxlength="500" value="${esc(s.map_url || '')}" placeholder="https://maps.google.com/â€¦"></div></div></section>
+    <section class="panel"><h3>Shipping</h3><div class="fg c2"><div class="f"><label for="s-shipping_fee">Shipping charge (â‚¹)</label><input id="s-shipping_fee" inputmode="decimal" value="${esc(rs(+s.shipping_fee || 0))}"></div><div class="f"><label for="s-free_shipping_threshold">Free shipping on orders from (â‚¹)</label><input id="s-free_shipping_threshold" inputmode="decimal" value="${esc(rs(+s.free_shipping_threshold || 0))}"><div class="hint">Orders at or above this subtotal ship free. Enter 0 to make all shipping free.</div></div></div></section>
     <section class="panel"><h3>Business rules</h3><div class="f"><label for="s-announcement">Storefront announcement</label><input id="s-announcement" maxlength="200" value="${esc(s.announcement || '')}" placeholder="Shown at the top of the home page"></div><div class="f"><label for="s-return_policy">Return policy</label><textarea id="s-return_policy" maxlength="2000" rows="3">${esc(s.return_policy || '')}</textarea></div>
       <div class="f" style="max-width:260px"><label for="s-low_stock_threshold">Low-stock alert level</label><input id="s-low_stock_threshold" inputmode="numeric" value="${esc(s.low_stock_threshold || '5')}"><div class="hint">Alert when an option has this many or fewer left.</div></div></section>
     <p class="err" id="set-err" role="alert"></p><div class="acts"><button class="btn" type="submit">Save settings</button></div></form>
@@ -900,7 +996,7 @@ Object.assign(A, {
   'prod-new': () => openProduct(null), 'prod-edit': d => openProduct(d.id),
   'prod-vis': safe(async d => { await api('PATCH', '/api/owner/products/' + encodeURIComponent(d.id), { is_active: d.on === '1' }); toast(d.on === '1' ? 'Product is live in the store' : 'Product hidden from the store'); RELOAD.products(); }),
   'prod-del': safe(async d => {
-    if (!(await confirmBox({ title: `Delete “${d.name}”?`, body: 'It disappears from the store and from this list. If customers have already ordered it, it is archived instead so their order history stays correct. Its photos are removed.', ok: 'Delete product', danger: true }))) return;
+    if (!(await confirmBox({ title: `Delete â€œ${d.name}â€?`, body: 'It disappears from the store and from this list. If customers have already ordered it, it is archived instead so their order history stays correct. Its photos are removed.', ok: 'Delete product', danger: true }))) return;
     const r = await api('DELETE', '/api/owner/products/' + encodeURIComponent(d.id)); toast(r.archived ? 'Product archived because it has orders' : 'Product deleted'); if (current && current.kind === 'product') forceCloseDrawer(); drawerEl && forceCloseDrawer(); after('products', 'stock');
   }),
   gadd: () => $('#pf-files').click(), gdel: d => { syncMx(); F.images.splice(+d.i, 1); dirty = true; renderGal(); },
@@ -912,7 +1008,7 @@ Object.assign(A, {
   /* categories */
   'sub-add': safe(async d => { const n = await promptBox({ title: `Add a subcategory to ${d.name}`, label: 'Subcategory name', ok: 'Add' }); if (!n) return; await api('POST', '/api/owner/categories', { name: n, parent_id: +d.id }); toast('Subcategory added'); RELOAD.categories(); }),
   'cat-ren': safe(async d => { const n = await promptBox({ title: 'Rename', label: 'New name', value: d.name, ok: 'Rename' }); if (!n || n === d.name) return; await api('PATCH', '/api/owner/categories/' + d.id, { name: n }); toast('Renamed. Products were updated too.'); RELOAD.categories(); }),
-  'cat-del': safe(async d => { if (!(await confirmBox({ title: `Delete “${d.name}”?`, body: 'Only empty categories can be deleted. Move its products first if any remain.', ok: 'Delete', danger: true }))) return; await api('DELETE', '/api/owner/categories/' + d.id); toast('Deleted'); RELOAD.categories(); }),
+  'cat-del': safe(async d => { if (!(await confirmBox({ title: `Delete â€œ${d.name}â€?`, body: 'Only empty categories can be deleted. Move its products first if any remain.', ok: 'Delete', danger: true }))) return; await api('DELETE', '/api/owner/categories/' + d.id); toast('Deleted'); RELOAD.categories(); }),
   stsave: safe(async (d, el) => { const v = wholeNum($('#sv' + d.id).value); if (v == null) return toast('Enter a whole number.', true); await busy(el, () => api('PATCH', '/api/owner/variants/' + d.id, { stock: v })); toast('Stock updated'); RELOAD.stock(); pollSummary(); }),
   /* coupons */
   'cp-new': () => openCoupon(null), 'cp-edit': d => openCoupon(d.id), 'cp-hist': d => couponHistory(d.code),
@@ -921,16 +1017,16 @@ Object.assign(A, {
   /* offers */
   'of-new': () => openOffer(null), 'of-edit': d => openOffer(d.id),
   'of-do': safe(async d => { await api('POST', `/api/owner/offers/${d.id}/${d.do}`, {}); toast(d.do === 'pause' ? 'Offer paused. It stops applying now.' : 'Offer resumed'); RELOAD.offers(); }),
-  'of-end': safe(async d => { if (!(await confirmBox({ title: `End “${d.name}” now?`, body: 'It stops applying to every bag immediately and cannot be restarted. You can create a new offer instead.', ok: 'End offer', danger: true }))) return; await api('POST', `/api/owner/offers/${d.id}/end`, {}); toast('Offer ended'); RELOAD.offers(); }),
-  'of-del': safe(async d => { if (!(await confirmBox({ title: `Delete “${d.name}”?`, body: 'If customers have already used it, it is archived so their order history stays correct. Otherwise it is removed.', ok: 'Delete offer', danger: true }))) return; const r = await api('DELETE', '/api/owner/offers/' + d.id); toast(r.archived ? 'Offer archived because it has orders' : 'Offer deleted'); RELOAD.offers(); }),
-  'of-usage': safe(async d => { openDrawer({ title: 'Uses of ' + d.name, body: '<div class="load"><span class="sp"></span>Loading…</div>', wide: true }); const L = await api('GET', `/api/owner/offers/${d.id}/usage`); setDrawer({ body: L.length ? table([{ h: 'Order', c: r => `<button class="lnk" data-act="order" data-id="${esc(r.order_id)}">${esc(r.order_id)}</button>` }, { h: 'Customer', c: r => esc(r.name) }, { h: 'Times', c: r => r.times, cls: 'r' }, { h: 'Discount', c: r => inr(r.discount), cls: 'r nw' }, { h: 'Date', c: r => fdt(r.created_at) }], L, { label: 'Offer uses' }) : empty('Not used yet', '<p>Orders that received this offer are listed here.</p>') }); }),
+  'of-end': safe(async d => { if (!(await confirmBox({ title: `End â€œ${d.name}â€ now?`, body: 'It stops applying to every bag immediately and cannot be restarted. You can create a new offer instead.', ok: 'End offer', danger: true }))) return; await api('POST', `/api/owner/offers/${d.id}/end`, {}); toast('Offer ended'); RELOAD.offers(); }),
+  'of-del': safe(async d => { if (!(await confirmBox({ title: `Delete â€œ${d.name}â€?`, body: 'If customers have already used it, it is archived so their order history stays correct. Otherwise it is removed.', ok: 'Delete offer', danger: true }))) return; const r = await api('DELETE', '/api/owner/offers/' + d.id); toast(r.archived ? 'Offer archived because it has orders' : 'Offer deleted'); RELOAD.offers(); }),
+  'of-usage': safe(async d => { openDrawer({ title: 'Uses of ' + d.name, body: '<div class="load"><span class="sp"></span>Loadingâ€¦</div>', wide: true }); const L = await api('GET', `/api/owner/offers/${d.id}/usage`); setDrawer({ body: L.length ? table([{ h: 'Order', c: r => `<button class="lnk" data-act="order" data-id="${esc(r.order_id)}">${esc(r.order_id)}</button>` }, { h: 'Customer', c: r => esc(r.name) }, { h: 'Times', c: r => r.times, cls: 'r' }, { h: 'Discount', c: r => inr(r.discount), cls: 'r nw' }, { h: 'Date', c: r => fdt(r.created_at) }], L, { label: 'Offer uses' }) : empty('Not used yet', '<p>Orders that received this offer are listed here.</p>') }); }),
   'of-days': d => { syncOF(); OF.ends = addDays(OF.starts, +d.n); $('#of-end').value = OF.ends; dirty = true; },
   'of-addgrp': () => { syncOF(); if (OF.groups.length < 4) OF.groups.push({ label: '', qty: 1, cats: new Set(), prods: new Set() }); dirty = true; rerenderOF(); },
   'of-delgrp': d => { syncOF(); OF.groups.splice(+d.i, 1); dirty = true; rerenderOF(); },
   /* campaigns */
   'cm-new': () => openCampaign(null), 'cm-edit': d => openCampaign(d.id),
   'cm-tog': safe(async d => { await api('PATCH', '/api/owner/campaigns/' + d.id, { is_active: d.on === '1' }); toast(d.on === '1' ? 'Campaign is on' : 'Campaign is off'); RELOAD.campaigns(); }),
-  'cm-del': safe(async d => { if (!(await confirmBox({ title: `Delete “${d.name}”?`, body: 'It disappears from the storefront and cannot be restored.', ok: 'Delete campaign', danger: true }))) return; await api('DELETE', '/api/owner/campaigns/' + d.id); toast('Campaign deleted'); RELOAD.campaigns(); }),
+  'cm-del': safe(async d => { if (!(await confirmBox({ title: `Delete â€œ${d.name}â€?`, body: 'It disappears from the storefront and cannot be restored.', ok: 'Delete campaign', danger: true }))) return; await api('DELETE', '/api/owner/campaigns/' + d.id); toast('Campaign deleted'); RELOAD.campaigns(); }),
   /* reviews, messages */
   'rv-set': safe(async d => { await api('PATCH', '/api/owner/reviews/' + d.id, { status: d.s }); toast(d.s === 'APPROVED' ? 'Review approved and public' : 'Review rejected'); after('reviews'); }),
   'rv-del': safe(async d => { if (!(await confirmBox({ title: 'Delete this review?', body: 'It is removed permanently.', ok: 'Delete review', danger: true }))) return; await api('DELETE', '/api/owner/reviews/' + d.id); toast('Review deleted'); after('reviews'); }),
