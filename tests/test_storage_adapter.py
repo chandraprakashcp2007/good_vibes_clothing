@@ -60,6 +60,40 @@ class StorageAdapterTests(unittest.TestCase):
         self.assertEqual(request.get_header('X-upsert'), 'false')
         self.assertEqual(request.get_header('Authorization'), 'Bearer unit-test-only')
 
+    def test_missing_bucket_is_created_after_confirming_absence(self):
+        with patch.object(
+            storage_adapter,
+            '_json_request',
+            side_effect=[
+                storage_adapter.StorageError('missing bucket', 400),
+                [],
+                None,
+                {'id': 'product-images', 'public': True},
+            ],
+        ) as request:
+            result = storage_adapter.ensure_bucket('product-images', public=True, create=True)
+
+        self.assertEqual(result['public'], True)
+        self.assertEqual(request.call_args_list[0].args, ('GET', 'bucket/product-images'))
+        self.assertEqual(request.call_args_list[1].args, ('GET', 'bucket'))
+        self.assertEqual(
+            request.call_args_list[2].args,
+            ('POST', 'bucket', {'id': 'product-images', 'name': 'product-images', 'public': True}),
+        )
+        self.assertEqual(request.call_args_list[3].args, ('GET', 'bucket/product-images'))
+
+    def test_existing_bucket_is_not_recreated_when_lookup_returns_400(self):
+        existing = {'id': 'product-images', 'public': True}
+        with patch.object(
+            storage_adapter,
+            '_json_request',
+            side_effect=[storage_adapter.StorageError('lookup failed', 400), [existing]],
+        ) as request:
+            result = storage_adapter.ensure_bucket('product-images', public=True, create=True)
+
+        self.assertEqual(result, existing)
+        self.assertEqual(request.call_count, 2)
+
     def test_proof_bucket_must_be_private(self):
         with patch.object(storage_adapter, '_json_request', return_value={'public': False}):
             self.assertEqual(
