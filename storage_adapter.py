@@ -110,10 +110,20 @@ def ensure_bucket(bucket, public, create=False):
     try:
         details = _json_request('GET', 'bucket/' + bucket)
     except StorageError as exc:
-        if exc.status != 404 or not create:
+        if not create or exc.status not in (400, 404):
             raise
-        _json_request('POST', 'bucket', {'id': bucket, 'name': bucket, 'public': public})
-        details = _json_request('GET', 'bucket/' + bucket)
+        # Storage API versions may report a missing bucket as either 400 or 404.
+        # Confirm absence from the bucket list before creating anything.
+        buckets = _json_request('GET', 'bucket')
+        if not isinstance(buckets, list):
+            raise StorageError('Supabase Storage returned an invalid bucket list')
+        details = next(
+            (item for item in buckets if isinstance(item, dict) and item.get('id') == bucket),
+            None,
+        )
+        if details is None:
+            _json_request('POST', 'bucket', {'id': bucket, 'name': bucket, 'public': public})
+            details = _json_request('GET', 'bucket/' + bucket)
     if not isinstance(details, dict) or details.get('public') is not public:
         raise StorageError('Storage bucket visibility does not match the required configuration')
     return details
