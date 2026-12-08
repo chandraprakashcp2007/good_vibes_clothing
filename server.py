@@ -2127,7 +2127,13 @@ if __name__ == '__main__':
         except Err as e: sys.exit(e.msg)
         except sqlite3.IntegrityError: sys.exit('That username already exists.')
     else:
-        init(); port = int(os.environ.get('PORT') or os.environ.get('GV_PORT', 8000)); host = os.environ.get('GV_HOST', '127.0.0.1')
+        init()
+        # Render does not run the Vercel startup preflight. Ensure the two
+        # required buckets exist before serving uploads or payment proofs.
+        if storage_adapter.is_configured():
+            storage_adapter.ensure_bucket('product-images', public=True, create=True)
+            storage_adapter.ensure_bucket('payment-proofs', public=False, create=True)
+        port = int(os.environ.get('PORT') or os.environ.get('GV_PORT', 8000)); host = os.environ.get('GV_HOST', '127.0.0.1')
         sweep_uploads()
         if bootstrap_admin(): print('Initial owner account created from GV_BOOTSTRAP_* (a password change is required at first login). Remove those variables now.')
         print('GOOD VIBES on http://%s:%d (database: %s)' % (host, port, DB_PATH))
